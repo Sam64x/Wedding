@@ -1,0 +1,10 @@
+node_modules/
+dist/
+references/
+preview.html
+private/
+.env
+.env.*
+!.env.example
+*.zip
+.clasp.json

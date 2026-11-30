@@ -1,0 +1,17 @@
+:root {
+  --color-burgundy: #501D2D;
+  --color-forest: #263C30;
+  --color-wine: #81374B;
+  --color-rose: #DAB5BD;
+  --color-beige: #E5D6C1;
+  --color-ivory: #F8F3EB;
+  --color-gold: #B59865;
+  --color-ink: #2B2425;
+  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-script: "Marck Script", cursive;
+  --font-body: "Manrope", Arial, sans-serif;
+  --page-max-width: 1100px;
+  --reading-width: 620px;
+  --section-spacing: clamp(72px, 12vw, 144px);
+  --motion-duration: 700ms;
+}

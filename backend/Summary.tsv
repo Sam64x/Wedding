@@ -1,0 +1,8 @@
+Показатель	Количество
+Приглашений	=COUNTA(Invites!A2:A)
+Ответили	=COUNTA(Responses!A2:A)
+Отказались	=COUNTIF(Responses!C2:C,"no")
+Не определились	=COUNTIF(Responses!C2:C,"undecided")
+Ожидаются	=B2-B3
+Подтверждено людей	=SUM(Responses!H2:H)
+Подтверждено детей	=IF(COUNT(Responses!G2:G),SUM(Responses!G2:G),"")

@@ -1,0 +1,13 @@
+{
+  "couple": {
+    "firstName": "Софья",
+    "secondName": "Семён"
+  },
+  "event": {
+    "dateTime": "2027-07-29T15:00+03:00",
+    "rsvpDeadline": "2027-06-29T23:59:59+03:00"
+  },
+  "schedule": [
+    { "time": "15:00", "title": "Начало торжества" }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "locale": "ru-RU",
+  "timeZone": "Europe/Moscow",
+  "couple": {
+    "firstName": null,
+    "secondName": null
+  },
+  "event": {
+    "dateTime": null,
+    "rsvpDeadline": null
+  },
+  "venue": {
+    "name": "Crystal Garden",
+    "address": "Москва, ул. Жужа, 37, музей-заповедник «Коломенское»",
+    "website": "https://crystalgarden.ru/",
+    "mapUrl": "https://yandex.com/maps/org/crystal_garden/230886081607/",
+    "description": "Мы будем ждать вас в Crystal Garden — светлом панорамном пространстве на берегу Москвы-реки, среди зелени Коломенского.",
+    "arrivalInstructions": null,
+    "parkingInstructions": null
+  },
+  "schedule": [],
+  "photos": {
+    "coupleHero": null,
+    "coupleStory": [],
+    "venueExterior": null,
+    "venueInterior": null,
+    "venueCeremony": null
+  },
+  "contacts": [],
+  "wishes": null,
+  "rsvp": {
+    "endpoint": null,
+    "personalInvites": true,
+    "allowChildren": null
+  },
+  "palette": {
+    "burgundy": "#501D2D",
+    "forest": "#263C30",
+    "wine": "#81374B",
+    "rose": "#DAB5BD",
+    "beige": "#E5D6C1",
+    "ivory": "#F8F3EB",
+    "gold": "#B59865",
+    "ink": "#2B2425"
+  }
+}
