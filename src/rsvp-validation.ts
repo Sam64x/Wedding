@@ -1,15 +1,9 @@
-export const maxCompanions = 8
 export const nameLimit = 100
 export const commentLimit = 500
 
 export type Status = 'yes' | 'no' | 'undecided'
 export type Category = '' | 'adult' | 'child'
 export type Companion = { name: string; category: Category }
-
-export function inviteFromSearch(search: string) {
-  const [token, ...duplicates] = new URLSearchParams(search).getAll('invite')
-  return token && !duplicates.length && /^[A-Za-z0-9_-]{22,64}$/.test(token) ? token : ''
-}
 
 function normalizeName(name: string) {
   return name.normalize('NFC').trim().replace(/\s+/gu, ' ')
