@@ -299,11 +299,9 @@ export function App() {
             </header>
             <figure className="outfit">
               <img src={photoUrl(`men-${file}.webp`)} alt={men} width="543" height="724" loading="lazy" decoding="async" draggable={false} />
-              <figcaption>Мужской образ</figcaption>
             </figure>
             <figure className="outfit">
               <img src={photoUrl(`women-${file}.webp`)} alt={women} width="543" height="724" loading="lazy" decoding="async" draggable={false} />
-              <figcaption>Женский образ</figcaption>
             </figure>
           </article>,
         }))} />
