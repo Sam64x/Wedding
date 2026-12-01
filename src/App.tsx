@@ -5,6 +5,7 @@ import envelope from './assets/envelope.svg'
 import { dateFormatter, eventDate, photoUrl, rsvpDeadline, rsvpEndpoint, wedding } from './config/wedding'
 import type { Photo } from './config/wedding'
 import { Rsvp } from './Rsvp'
+import { Carousel } from './Carousel'
 
 const names = [wedding.couple.firstName?.trim(), wedding.couple.secondName?.trim()]
 const hasNames = Boolean(names[0] && names[1])
@@ -151,6 +152,12 @@ function Cover({ onOpen }: { onOpen: () => void }) {
   )
 }
 
+function Heart({ className }: { className: string }) {
+  return <svg className={className} viewBox="0 0 64 64" aria-hidden="true">
+    <path d="M32 54C27 54 7 38 7 24C7 9 23 7 32 19C41 7 57 9 57 24C57 38 37 54 32 54Z" />
+  </svg>
+}
+
 function WeddingCalendar({ date }: { date: Date }) {
   const isoDay = new Intl.DateTimeFormat('sv-SE', {
     day: '2-digit', month: '2-digit', year: 'numeric', timeZone: wedding.timeZone,
@@ -169,13 +176,11 @@ function WeddingCalendar({ date }: { date: Date }) {
         calendarDay.setUTCDate(localDay.getUTCDate() + index - weddingWeekday)
         return <td key={day}>
           <time dateTime={calendarDay.toISOString().slice(0, 10)}>{calendarDay.getUTCDate()}</time>
-          {index === weddingWeekday && <svg className="calendar-heart" viewBox="0 0 64 66" aria-hidden="true">
-            <path d="M29 60C16 50 4 25 12 13c6-9 15 0 18 12C40 8 56 3 57 16c1 12-18 37-30 47" />
-          </svg>}
+          {index === weddingWeekday && <Heart className="calendar-heart" />}
         </td>
       })}</tr></tbody>
     </table>
-    <span className="calendar-note" lang="en">save the date</span>
+    <span className="calendar-note" lang="en">Save the Date</span>
   </section>
 }
 
@@ -228,8 +233,16 @@ const shades = [
 ]
 
 const outfits = [
-  { title: 'Женские образы', alt: 'Три вечерних платья в бордовом, пыльно-розовом и нежно-розовом цветах' },
-  { title: 'Мужские образы', alt: 'Оливковый костюм, бордовый пиджак и светлый костюм цвета слоновой кости' },
+  { title: 'Женские образы', looks: [
+    { file: 'women-burgundy.webp', label: 'Бордовое платье' },
+    { file: 'women-dusty-rose.webp', label: 'Платье оттенка пыльной розы' },
+    { file: 'women-blush.webp', label: 'Нежно-розовое платье' },
+  ] },
+  { title: 'Мужские образы', looks: [
+    { file: 'men-olive.webp', label: 'Оливковый костюм' },
+    { file: 'men-burgundy.webp', label: 'Бордовый пиджак' },
+    { file: 'men-ivory.webp', label: 'Костюм цвета слоновой кости' },
+  ] },
 ]
 
 export function App() {
@@ -290,21 +303,30 @@ export function App() {
       <section className="dress-code section" id="dress-code" aria-labelledby="dress-title" tabIndex={-1}>
         <h2 id="dress-title">Дресс-код</h2>
         <p>Будем рады, если в своих образах вы поддержите цветовую палитру нашего торжества.</p>
-        <ul className="swatches">{shades.map(({ name, color }) => <li key={name}><span style={{ backgroundColor: color }} aria-hidden="true" />{name}</li>)}</ul>
+        <Carousel className="palette-carousel" title="Палитра" slides={shades.map(({ name, color }) => ({
+          label: name,
+          content: <figure className="swatch">
+            <span style={{ backgroundColor: color }} aria-hidden="true" />
+            <figcaption>{name}</figcaption>
+          </figure>,
+        }))} />
         <div className="outfit-examples">
-          {outfits.map(({ title, alt }) => <figure key={title}>
-            <div className="outfit-photo"><img src={photoUrl('dress-code.webp')} alt={alt} width="1536" height="1024" loading="lazy" decoding="async" /></div>
-            <figcaption>{title}</figcaption>
-          </figure>)}
+          {outfits.map(({ title, looks }) => <Carousel key={title} title={title} slides={looks.map(({ file, label }) => ({
+            label,
+            content: <figure className="outfit">
+              <img src={photoUrl(file)} alt={label} width="543" height="724" loading="lazy" decoding="async" />
+              <figcaption>{label}</figcaption>
+            </figure>,
+          }))} />)}
         </div>
       </section>
       <section className="details section" id="details" aria-labelledby="details-title" tabIndex={-1}>
         <h2 id="details-title">Детали</h2>
         <div className="detail-notes">
           <p>Будем рады вашим тостам и тёплым словам. Просим вас воздержаться от традиционных криков «горько».</p>
-          <span className="detail-heart" aria-hidden="true">♥</span>
+          <Heart className="detail-heart" />
           <p>Мы очень ценим ваше внимание и просим обойтись без букетов. После свадьбы мы отправимся в путешествие и не успеем насладиться живыми цветами.</p>
-          <span className="detail-heart" aria-hidden="true">♥</span>
+          <Heart className="detail-heart" />
           <p>Пожалуйста, <SectionLink section="rsvp">заполните анкету</SectionLink>, чтобы подтвердить присутствие и помочь нам учесть все ваши пожелания.</p>
         </div>
         {wedding.wishes && <p>{wedding.wishes}</p>}
@@ -317,7 +339,7 @@ export function App() {
       {eventDate && <Countdown date={eventDate} />}
       <section className="farewell section" id="farewell" aria-labelledby="farewell-title" tabIndex={-1}>
         <h2 id="farewell-title">С нетерпением ждём встречи!</h2>
-        <p className="farewell-signature">С любовью, Сёма и Соня <span aria-hidden="true">♥</span></p>
+        <p className="farewell-signature">С любовью, Сёма и Соня <Heart className="signature-heart" /></p>
       </section>
       <Rsvp />
     </main>

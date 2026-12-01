@@ -214,7 +214,8 @@ p { overflow-wrap: anywhere; }
 .wedding-calendar table { width: 100%; margin-top: clamp(.85rem, 3vw, 1.35rem); border-collapse: collapse; table-layout: fixed; }
 .wedding-calendar th { font-size: clamp(.75rem, 2vw, .9rem); font-weight: 600; color: var(--muted); text-transform: uppercase; }
 .wedding-calendar td { position: relative; height: clamp(2.8rem, 8vw, 4.65rem); padding: 0; font: 600 clamp(1.25rem, 4vw, 2.15rem)/1 var(--font-display); }
-.calendar-heart { position: absolute; top: 50%; left: 50%; width: 112%; max-width: 4.1rem; height: auto; transform: translate(-50%, -50%); fill: none; stroke: var(--color-wine); stroke-width: 2.4; stroke-linecap: round; pointer-events: none; }
+.calendar-heart { position: absolute; top: 50%; left: 50%; width: 136%; max-width: 5rem; height: auto; transform: translate(-50%, -50%) rotate(-8deg); fill: rgb(236 190 177 / .22); stroke: var(--color-wine); stroke-width: 2; pointer-events: none; }
+.wedding-calendar td time { position: relative; z-index: 1; }
 .calendar-note { display: block; margin-top: clamp(.95rem, 3vw, 1.3rem); color: var(--color-wine); font: 400 clamp(1.45rem, 4vw, 2.4rem)/1.2 var(--font-script); }
 .countdown-section, .story, .schedule, .dress-code, .details { text-align: center; }
 .countdown-section { background: var(--paper); }
@@ -248,19 +249,33 @@ p { overflow-wrap: anywhere; }
 .timeline p { margin-top: .5rem; }
 .timeline time { color: var(--color-burgundy); font-weight: 600; }
 .dress-code { background: var(--paper); }
-.swatches { display: flex; flex-wrap: wrap; justify-content: center; max-width: 48rem; gap: 1.2rem .75rem; margin: 2rem auto 0; padding: 0; list-style: none; }
-.swatches li { flex: 0 1 clamp(5rem, 17vw, 8rem); display: grid; align-content: start; gap: .5rem; font-size: .875rem; line-height: 1.35; }
-.swatches li span { width: 100%; aspect-ratio: 1.7; border: 1px solid var(--border); }
-.outfit-examples { display: grid; max-width: 53rem; gap: 1.5rem; margin: clamp(2.25rem, 5vw, 4rem) auto 0; }
-.outfit-photo { aspect-ratio: 3 / 4; overflow: hidden; background: var(--color-beige); }
-.outfit-photo img { width: 100%; height: 100%; object-fit: cover; object-position: left; }
-.outfit-examples figure + figure img { object-position: right; }
-.outfit-examples figcaption { margin-top: .55rem; color: var(--color-burgundy); font: 500 clamp(1.7rem, 4vw, 2.45rem)/1.15 var(--font-display); }
+.palette-carousel { max-width: 30rem; margin: clamp(1.6rem, 4vw, 2.75rem) auto 0; }
+.outfit-examples { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); max-width: 51rem; gap: clamp(2rem, 5vw, 4rem); margin: clamp(2.25rem, 6vw, 4.5rem) auto 0; }
+.carousel { min-width: 0; color: var(--color-burgundy); }
+.carousel h3 { margin-bottom: .95rem; font-size: clamp(1.95rem, 4vw, 2.65rem); }
+.carousel-track { display: flex; overflow: auto hidden; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 0; padding: 0; list-style: none; box-shadow: 0 .45rem 1.2rem rgb(59 12 20 / .08); }
+.carousel-track::-webkit-scrollbar { display: none; }
+.carousel-track > li { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; }
+.carousel figure { height: 100%; display: grid; grid-template-rows: auto 1fr; padding: .45rem; border: 1px solid var(--border); background: var(--color-surface); }
+.carousel figcaption { display: grid; place-items: center; min-height: 2.7rem; padding: .4rem; font-size: .875rem; line-height: 1.35; }
+.swatch span { display: block; width: 100%; aspect-ratio: 2.5; border: 1px solid rgb(59 12 20 / .14); }
+.outfit img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; background: var(--color-beige); }
+.carousel-controls { display: flex; align-items: center; justify-content: space-between; gap: .25rem; margin-top: .75rem; }
+.carousel-dots { display: flex; }
+.carousel-arrow, .carousel-dots button { display: grid; place-items: center; height: 2.75rem; padding: 0; color: var(--color-burgundy); background: none; border: 0; }
+.carousel-arrow { width: 2.75rem; border: 1px solid var(--border); border-radius: 50%; }
+.carousel-arrow:hover:not([aria-disabled='true']) { color: var(--color-ivory); background: var(--color-burgundy); }
+.carousel-arrow[aria-disabled='true'] { opacity: .43; cursor: default; }
+.carousel-arrow svg { width: 1.1rem; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.carousel-dots button { width: clamp(1.55rem, 6vw, 2rem); }
+.carousel-dots button::after { content: ''; width: .44rem; height: .44rem; border: 1px solid var(--color-wine); border-radius: 50%; }
+.carousel-dots button[aria-current]::after { background: var(--color-wine); }
 .details address { display: grid; justify-content: center; margin-top: 1rem; font-style: normal; }
 .details address a { min-height: 2.75rem; display: flex; align-items: center; }
 .details { background: var(--color-beige); border-block: 1px solid #d8c6a9; }
 .detail-notes { display: grid; gap: clamp(.85rem, 2.4vw, 1.25rem); max-width: 34rem; margin: clamp(1.5rem, 4vw, 2.3rem) auto 0; font-size: clamp(1rem, 2vw, 1.125rem); }
-.detail-heart { justify-self: center; color: var(--color-wine); font-size: 1.125rem; line-height: 1; }
+.detail-heart, .signature-heart { width: 1.85rem; height: auto; fill: var(--color-wine); }
+.detail-heart { justify-self: center; }
 .detail-notes a { color: var(--color-burgundy); font-weight: 600; }
 
 .little-guests, .farewell { text-align: center; }
@@ -270,7 +285,7 @@ p { overflow-wrap: anywhere; }
 .farewell { background: var(--color-beige); }
 .farewell h2 { max-width: 16ch; margin-inline: auto; }
 .farewell-signature { margin-top: 1.25rem; color: var(--color-burgundy); font: italic 500 clamp(1.7rem, 4vw, 2.8rem)/1.4 var(--font-script); }
-.farewell-signature span { margin-inline-start: .2em; color: var(--color-wine); font: 400 .6em/1 var(--font-body); }
+.signature-heart { display: inline-block; vertical-align: middle; margin-inline-start: .08em; }
 
 .rsvp { background: var(--color-burgundy); color: var(--color-ivory); }
 .rsvp-inner { display: grid; gap: clamp(1.25rem, 4vw, 2.4rem); max-width: 43rem; margin-inline: auto; }
@@ -300,7 +315,7 @@ p { overflow-wrap: anywhere; }
 .footer time { font-size: .875rem; }
 
 @media (min-width: 37rem) {
-  .outfit-examples, .choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (min-width: 48rem) {
