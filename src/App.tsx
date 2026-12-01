@@ -339,7 +339,7 @@ export function App() {
       {eventDate && <Countdown date={eventDate} />}
       <section className="farewell section" id="farewell" aria-labelledby="farewell-title" tabIndex={-1}>
         <h2 id="farewell-title">С нетерпением ждём встречи!</h2>
-        <p className="farewell-signature">С любовью, Сёма и Соня <Heart className="signature-heart" /></p>
+        <p className="farewell-signature">С любовью, Сёма и Софа <Heart className="signature-heart" /></p>
       </section>
       <Rsvp />
     </main>
