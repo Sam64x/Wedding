@@ -6,7 +6,7 @@ import type { Category, Companion, Status } from './rsvp-validation'
 
 const statuses: { value: Status; label: string }[] = [
   { value: 'yes', label: 'С радостью приду' },
-  { value: 'undecided', label: 'Пока не определился(ась)' },
+  { value: 'no', label: 'К сожалению не получится' },
 ]
 
 export function Rsvp() {
