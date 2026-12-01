@@ -9,10 +9,12 @@ import { Rsvp } from './Rsvp'
 const names = [wedding.couple.firstName?.trim(), wedding.couple.secondName?.trim()]
 const hasNames = Boolean(names[0] && names[1])
 const dateText = eventDate ? dateFormatter.format(eventDate) : ''
+const shortDate = new Intl.DateTimeFormat('ru-RU', {
+  day: '2-digit', month: '2-digit', year: 'numeric', timeZone: wedding.timeZone,
+})
 const couplePhotos = [wedding.photos.coupleHero, ...wedding.photos.coupleStory].filter((photo): photo is Photo => Boolean(photo))
 const venuePhotos = [wedding.photos.venueInterior, wedding.photos.venueExterior, wedding.photos.venueCeremony].filter((photo): photo is Photo => Boolean(photo))
 const showStory = Boolean(wedding.story || couplePhotos.length || import.meta.env.DEV)
-const showDetails = Boolean(wedding.wishes || wedding.contacts.length)
 const navigation = [
   { section: 'invitation', label: 'Приглашение' },
   ...(eventDate ? [{ section: 'date', label: 'Дата' }] : []),
@@ -20,7 +22,7 @@ const navigation = [
   { section: 'venue', label: 'Место' },
   ...(wedding.schedule.length ? [{ section: 'schedule', label: 'Программа' }] : []),
   { section: 'dress-code', label: 'Дресс-код' },
-  ...(showDetails ? [{ section: 'details', label: 'Детали' }] : []),
+  { section: 'details', label: 'Детали' },
   { section: 'rsvp', label: 'Ответить' },
 ]
 
@@ -149,6 +151,34 @@ function Cover({ onOpen }: { onOpen: () => void }) {
   )
 }
 
+function WeddingCalendar({ date }: { date: Date }) {
+  const isoDay = new Intl.DateTimeFormat('sv-SE', {
+    day: '2-digit', month: '2-digit', year: 'numeric', timeZone: wedding.timeZone,
+  }).format(date)
+  const localDay = new Date(`${isoDay}T00:00:00Z`)
+  const weddingWeekday = (localDay.getUTCDay() + 6) % 7
+  const month = new Intl.DateTimeFormat(wedding.locale, { month: 'long', timeZone: 'UTC' }).format(localDay)
+  const weekdays = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс']
+
+  return <section className="wedding-calendar" id="date" aria-labelledby="calendar-title" tabIndex={-1}>
+    <h2 id="calendar-title">{month}</h2>
+    <table aria-label={`Неделя свадьбы. ${dateText}`}>
+      <thead><tr>{weekdays.map((day) => <th scope="col" key={day}>{day}</th>)}</tr></thead>
+      <tbody><tr>{weekdays.map((day, index) => {
+        const calendarDay = new Date(localDay)
+        calendarDay.setUTCDate(localDay.getUTCDate() + index - weddingWeekday)
+        return <td key={day}>
+          <time dateTime={calendarDay.toISOString().slice(0, 10)}>{calendarDay.getUTCDate()}</time>
+          {index === weddingWeekday && <svg className="calendar-heart" viewBox="0 0 64 66" aria-hidden="true">
+            <path d="M29 60C16 50 4 25 12 13c6-9 15 0 18 12C40 8 56 3 57 16c1 12-18 37-30 47" />
+          </svg>}
+        </td>
+      })}</tr></tbody>
+    </table>
+    <span className="calendar-note" lang="en">save the date</span>
+  </section>
+}
+
 const timeLabels = [
   ['день', 'дня', 'дней'], ['час', 'часа', 'часов'], ['минута', 'минуты', 'минут'], ['секунда', 'секунды', 'секунд'],
 ]
@@ -168,15 +198,15 @@ function Countdown({ date }: { date: Date }) {
 
   const seconds = Math.max(0, Math.ceil((date.getTime() - now) / 1000))
   const units = [Math.floor(seconds / 86400), Math.floor(seconds / 3600) % 24, Math.floor(seconds / 60) % 60, seconds % 60]
-  return <section className="date-section section" id="date" aria-labelledby="date-title" tabIndex={-1}>
-    <span className="eyebrow">День свадьбы</span>
-    <h2 id="date-title"><time dateTime={date.toISOString()}>{dateText}</time></h2>
-    {seconds > 0 && <dl className="countdown">
+  if (!seconds) return null
+  return <section className="countdown-section section" id="countdown" aria-labelledby="countdown-title" tabIndex={-1}>
+    <h2 id="countdown-title">До свадьбы осталось</h2>
+    <dl className="countdown">
       {units.map((unit, index) => {
         const group = plural.select(unit)
         return <div key={index}><dt>{timeLabels[index][group === 'one' ? 0 : group === 'few' ? 1 : 2]}</dt><dd>{String(unit).padStart(2, '0')}</dd></div>
       })}
-    </dl>}
+    </dl>
   </section>
 }
 
@@ -223,12 +253,11 @@ export function App() {
         <div className="invitation-inner">
           <span className="botanical invitation-leaves" aria-hidden="true" />
           <h1 id="invitation-title">Дорогие наши<br />родные и друзья!</h1>
-          <p>В нашей жизни наступает особенный день, и мы хотим разделить его с вами. Будем счастливы видеть вас на нашей свадьбе и вместе создать воспоминания, которые останутся с нами навсегда.</p>
+          <p>В нашей жизни наступает особенный день. Мы приглашаем вас разделить с нами свадебное торжество{eventDate && <>, которое состоится <time dateTime={eventDate.toISOString()}>{shortDate.format(eventDate)}</time></>}.</p>
           {detailsMissing && <p className="configuration-note">Некоторые детали приглашения ещё уточняются.</p>}
-          <span className="divider" aria-hidden="true" />
+          {eventDate && <WeddingCalendar date={eventDate} />}
         </div>
       </section>
-      {eventDate && <Countdown date={eventDate} />}
       {showStory && <section className="story section" id="story" aria-labelledby="story-title" tabIndex={-1}>
         <h2 id="story-title">Наша история</h2>
         {wedding.story && <p>{wedding.story}</p>}
@@ -269,11 +298,19 @@ export function App() {
           </figure>)}
         </div>
       </section>
-      {showDetails && <section className="details section" id="details" aria-labelledby="details-title" tabIndex={-1}>
+      <section className="details section" id="details" aria-labelledby="details-title" tabIndex={-1}>
         <h2 id="details-title">Детали</h2>
+        <div className="detail-notes">
+          <p>Будем рады вашим тостам и тёплым словам. Просим вас воздержаться от традиционных криков «горько».</p>
+          <span className="detail-heart" aria-hidden="true">♥</span>
+          <p>Мы очень ценим ваше внимание и просим обойтись без букетов. После свадьбы мы отправимся в путешествие и не успеем насладиться живыми цветами.</p>
+          <span className="detail-heart" aria-hidden="true">♥</span>
+          <p>Пожалуйста, <SectionLink section="rsvp">заполните анкету</SectionLink>, чтобы подтвердить присутствие и помочь нам учесть все ваши пожелания.</p>
+        </div>
         {wedding.wishes && <p>{wedding.wishes}</p>}
         {wedding.contacts.length > 0 && <address>{wedding.contacts.map((contact) => <a key={`${contact.label}-${contact.href}`} href={contact.href}>{contact.label} · {contact.value}</a>)}</address>}
-      </section>}
+      </section>
+      {eventDate && <Countdown date={eventDate} />}
       <Rsvp />
     </main>
     <footer className="footer">
