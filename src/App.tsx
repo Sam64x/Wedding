@@ -283,8 +283,10 @@ export function App() {
       {wedding.schedule.length > 0 && <section className="schedule section" id="schedule" aria-labelledby="schedule-title" tabIndex={-1}>
         <h2 id="schedule-title">Программа дня</h2>
         <ol className="timeline">{wedding.schedule.map(({ time, title, description }, index) => <li key={`${time}-${index}`}>
-          <time dateTime={time}>{time}</time><div><h3>{title}</h3>{description && <p>{description}</p>}</div>
+          {time && <time dateTime={time}>{time}</time>}
+          <div><h3>{title}</h3>{description && <p>{description}</p>}</div>
         </li>)}</ol>
+        <p className="schedule-note">Время отдельных событий может немного меняться.</p>
       </section>}
       <section className="dress-code section" id="dress-code" aria-labelledby="dress-title" tabIndex={-1}>
         <h2 id="dress-title">Дресс-код</h2>
@@ -308,15 +310,15 @@ export function App() {
       <section className="details section" id="details" aria-labelledby="details-title" tabIndex={-1}>
         <h2 id="details-title">Детали</h2>
         <div className="detail-cards">
-          <article className="detail-card">
+          <article className="detail-card detail-card--atmosphere">
             <h3>Атмосфера</h3>
             <p>От всего сердца просим вас воздержаться от криков «Горько» и сохранить атмосферу семейного праздника.</p>
           </article>
-          <article className="detail-card">
+          <article className="detail-card detail-card--flowers">
             <h3>Цветы</h3>
             <p>Пожалуйста, не дарите нам живые цветы. Мы не успеем насладиться их красотой до отъезда в свадебное путешествие.</p>
           </article>
-          <article className="detail-card">
+          <article className="detail-card detail-card--rsvp">
             <h3>Анкета</h3>
             <p>Просим подтвердить ваше присутствие до 29 апреля 2027 года. Для этого <SectionLink section="rsvp">заполните анкету</SectionLink>.</p>
           </article>

@@ -18,7 +18,7 @@ type WeddingConfig = {
     arrivalInstructions: string | null
     parkingInstructions: string | null
   }
-  schedule: { time: string; title: string; description?: string }[]
+  schedule: { time?: string; title: string; description?: string }[]
   story?: string
   photos: {
     coupleHero: Photo | null
