@@ -1,21 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
-import { deadlineFormatter, rsvpDeadline, rsvpEndpoint, wedding } from './config/wedding'
+import { rsvpDeadline, rsvpEndpoint, wedding } from './config/wedding'
 import { commentLimit, nameLimit, validateNames } from './rsvp-validation'
 import type { Category, Companion, Status } from './rsvp-validation'
 
 const statuses: { value: Status; label: string }[] = [
   { value: 'yes', label: 'С радостью приду' },
-  { value: 'no', label: 'К сожалению, не смогу' },
   { value: 'undecided', label: 'Пока не определился(ась)' },
 ]
-
-function ContactNote() {
-  const contact = wedding.contacts[0]
-  return contact
-    ? <a href={contact.href}>{contact.label} · {contact.value}</a>
-    : <>Свяжитесь с организатором там, где получили приглашение.</>
-}
 
 export function Rsvp() {
   const [closed, setClosed] = useState(() => Boolean(rsvpDeadline && Date.now() > rsvpDeadline.getTime()))
@@ -48,15 +40,10 @@ export function Rsvp() {
   return (
     <section className="rsvp section" id="rsvp" aria-labelledby="rsvp-title" tabIndex={-1}>
       <div className="rsvp-inner">
-        <div className="rsvp-heading">
-          <span className="section-index">RSVP</span>
-          <h2 id="rsvp-title">Будем рады<br />вашему ответу</h2>
-          {rsvpDeadline && <p>Пожалуйста, ответьте до <time dateTime={rsvpDeadline.toISOString()}>{deadlineFormatter.format(rsvpDeadline)}</time> по Москве.</p>}
-          {enabled && <p>Если форма недоступна, сообщите нам о своём решении. <ContactNote /></p>}
-        </div>
+        <h2 id="rsvp-title">Ответ на приглашение</h2>
         {enabled || import.meta.env.DEV
           ? <RsvpForm enabled={enabled} note={note} />
-          : <div className="rsvp-paper rsvp-message"><h3>{note}</h3><p><ContactNote /></p></div>}
+          : <p className="rsvp-paper rsvp-message">{note}</p>}
       </div>
     </section>
   )
@@ -125,7 +112,7 @@ function RsvpForm({ enabled, note }: { enabled: boolean; note: string }) {
   return (
     <form className="rsvp-paper rsvp-form" action={enabled ? rsvpEndpoint ?? undefined : undefined}
       method="post" encType="application/x-www-form-urlencoded" onChange={resetRequestId} onSubmit={submit}>
-      {note && <p className="form-notice">{note} <ContactNote /></p>}
+      {note && <p className="form-notice">{note}</p>}
       <input type="hidden" name="requestId" ref={requestId} />
       <div className="field">
         <label htmlFor="respondent">Ваше имя и фамилия</label>
@@ -173,7 +160,7 @@ function RsvpForm({ enabled, note }: { enabled: boolean; note: string }) {
         <textarea id="comment" name="comment" rows={3} maxLength={commentLimit} aria-describedby="comment-limit" />
         <small id="comment-limit">До {commentLimit} символов.</small>
       </div>
-      <p className="privacy">Мы используем ответы для составления списка гостей. Чтобы удалить свои данные, обратитесь к организатору. <ContactNote /></p>
+      <p className="privacy">Мы используем ответы для составления списка гостей.</p>
       {submitError && <p className="form-notice" role="alert">{submitError}</p>}
       <button type="submit" className="button button-primary" disabled={!enabled}>Отправить ответ</button>
     </form>

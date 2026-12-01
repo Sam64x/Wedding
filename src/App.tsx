@@ -10,7 +10,7 @@ const names = [wedding.couple.firstName?.trim(), wedding.couple.secondName?.trim
 const hasNames = Boolean(names[0] && names[1])
 const dateText = eventDate ? dateFormatter.format(eventDate) : ''
 const couplePhotos = [wedding.photos.coupleHero, ...wedding.photos.coupleStory].filter((photo): photo is Photo => Boolean(photo))
-const venuePhotos = [wedding.photos.venueExterior, wedding.photos.venueInterior, wedding.photos.venueCeremony].filter((photo): photo is Photo => Boolean(photo))
+const venuePhotos = [wedding.photos.venueInterior, wedding.photos.venueExterior, wedding.photos.venueCeremony].filter((photo): photo is Photo => Boolean(photo))
 const showStory = Boolean(wedding.story || couplePhotos.length || import.meta.env.DEV)
 const showDetails = Boolean(wedding.wishes || wedding.contacts.length)
 const navigation = [
@@ -94,8 +94,8 @@ function Envelope({ opened }: { opened: boolean }) {
       <div className="envelope-back" />
       <div className="envelope-letter"><span className="divider" /><em>{hasNames ? names.join(' & ') : 'Приглашение'}</em></div>
       <svg className="envelope-pocket" viewBox="0 0 760 490" fill="none">
-        <path d="M16 16L380 288 744 16V466Q744 474 736 474H24Q16 474 16 466Z" fill="#67283c" />
-        <path d="M24 474 380 205 736 474Z" fill="#592137" stroke="#9b5363" strokeOpacity=".48" />
+        <path d="M16 16L380 288 744 16V466Q744 474 736 474H24Q16 474 16 466Z" fill="#691F2B" />
+        <path d="M24 474 380 205 736 474Z" fill="#4A111B" stroke="#A75559" strokeOpacity=".48" />
       </svg>
       <div className="envelope-flap"><img src={envelope} width="760" height="490" alt="" draggable="false" /></div>
       <div className="envelope-seal">
@@ -187,8 +187,16 @@ function Gallery({ photos, className = '' }: { photos: Photo[]; className?: stri
 }
 
 const shades = [
-  { name: 'Бордовый', color: wedding.palette.burgundy }, { name: 'Тёмно-зелёный', color: wedding.palette.forest },
-  { name: 'Пастельно-розовый', color: wedding.palette.rose }, { name: 'Бежевый', color: wedding.palette.beige },
+  { name: 'Бордовый', color: wedding.palette.burgundy },
+  { name: 'Пыльная роза', color: wedding.palette.wine },
+  { name: 'Нежно-розовый', color: wedding.palette.rose },
+  { name: 'Оливковый', color: wedding.palette.forest },
+  { name: 'Слоновая кость', color: wedding.palette.ivory },
+]
+
+const outfits = [
+  { title: 'Женские образы', alt: 'Три вечерних платья в бордовом, пыльно-розовом и нежно-розовом цветах' },
+  { title: 'Мужские образы', alt: 'Оливковый костюм, бордовый пиджак и светлый костюм цвета слоновой кости' },
 ]
 
 export function App() {
@@ -222,7 +230,6 @@ export function App() {
       <section className="venue section" id="venue" aria-labelledby="venue-title" tabIndex={-1}>
         <div className="venue-inner">
           <div className="venue-heading">
-            <p className="eyebrow">Локация</p>
             <h2 id="venue-title">Место нашей встречи</h2>
             <span className="divider" aria-hidden="true" />
           </div>
@@ -235,6 +242,7 @@ export function App() {
             <a className="button button-outline" href={wedding.venue.mapUrl} rel="noreferrer" target="_blank">Открыть карту</a>
           </div>
           {venuePhotos.length ? <Gallery photos={venuePhotos} className="venue-photos" /> : import.meta.env.DEV && <p className="photo-placeholder venue-photos">Здесь появятся согласованные фотографии площадки.</p>}
+          {venuePhotos.length > 0 && <a className="venue-photo-credit" href={wedding.venue.website} rel="noreferrer" target="_blank">Фото Crystal Garden</a>}
         </div>
       </section>
       {wedding.schedule.length > 0 && <section className="schedule section" id="schedule" aria-labelledby="schedule-title" tabIndex={-1}>
@@ -247,6 +255,12 @@ export function App() {
         <h2 id="dress-title">Дресс-код</h2>
         <p>Будем рады, если в своих образах вы поддержите цветовую палитру нашего торжества.</p>
         <ul className="swatches">{shades.map(({ name, color }) => <li key={name}><span style={{ backgroundColor: color }} aria-hidden="true" />{name}</li>)}</ul>
+        <div className="outfit-examples">
+          {outfits.map(({ title, alt }) => <figure key={title}>
+            <div className="outfit-photo"><img src={photoUrl('dress-code.webp')} alt={alt} width="1536" height="1024" loading="lazy" decoding="async" /></div>
+            <figcaption>{title}</figcaption>
+          </figure>)}
+        </div>
       </section>
       {showDetails && <section className="details section" id="details" aria-labelledby="details-title" tabIndex={-1}>
         <h2 id="details-title">Детали</h2>

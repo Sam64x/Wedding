@@ -1,10 +1,11 @@
 :root {
-  --color-burgundy: #501D2D;
-  --color-forest: #263C30;
-  --color-wine: #81374B;
-  --color-rose: #DAB5BD;
-  --color-beige: #E5D6C1;
-  --color-ivory: #F8F3EB;
+  --color-burgundy: #3B0C14;
+  --color-forest: #636B32;
+  --color-wine: #8E2A36;
+  --color-rose: #ECBEB1;
+  --color-beige: #EFE3C8;
+  --color-ivory: #F6E4B4;
+  --color-surface: #FBF4E3;
   --color-gold: #B59865;
   --color-ink: #2B2425;
   --font-display: "Cormorant Garamond", Georgia, serif;

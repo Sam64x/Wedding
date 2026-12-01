@@ -74,10 +74,6 @@ export const dateFormatter = new Intl.DateTimeFormat(wedding.locale, {
   day: 'numeric', month: 'long', year: 'numeric', timeZone: wedding.timeZone,
 })
 
-export const deadlineFormatter = new Intl.DateTimeFormat(wedding.locale, {
-  day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: wedding.timeZone,
-})
-
 const localEndpoint = import.meta.env.DEV ? import.meta.env.VITE_RSVP_ENDPOINT : undefined
 const endpoint = (localEndpoint || wedding.rsvp.endpoint || import.meta.env.VITE_RSVP_ENDPOINT || '').trim()
 export const rsvpEndpoint = /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(endpoint) ? endpoint : null

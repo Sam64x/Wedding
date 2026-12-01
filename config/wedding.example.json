@@ -33,12 +33,12 @@
     "allowChildren": null
   },
   "palette": {
-    "burgundy": "#501D2D",
-    "forest": "#263C30",
-    "wine": "#81374B",
-    "rose": "#DAB5BD",
-    "beige": "#E5D6C1",
-    "ivory": "#F8F3EB",
+    "burgundy": "#3B0C14",
+    "forest": "#636B32",
+    "wine": "#8E2A36",
+    "rose": "#ECBEB1",
+    "beige": "#EFE3C8",
+    "ivory": "#F6E4B4",
     "gold": "#B59865",
     "ink": "#2B2425"
   }

@@ -10,6 +10,20 @@
   "rsvp": {
     "endpoint": "https://script.google.com/macros/s/AKfycbwlSJCzHlsGO2sJXTlCoxLQ1dKUlOycnF94p6Bnoxg-qry7SReg7vkFqaG6mbVE3yNDeg/exec"
   },
+  "photos": {
+    "venueInterior": {
+      "file": "crystal-garden-hall.webp",
+      "alt": "Светлый банкетный зал Crystal Garden под стеклянной крышей",
+      "width": 1152,
+      "height": 768
+    },
+    "venueExterior": {
+      "file": "crystal-garden-terrace.webp",
+      "alt": "Терраса Crystal Garden с видом на воду и зелень Коломенского",
+      "width": 1152,
+      "height": 768
+    }
+  },
   "schedule": [
     { "time": "15:00", "title": "Начало торжества" }
   ]
