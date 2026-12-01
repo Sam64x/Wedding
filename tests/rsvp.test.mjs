@@ -3,7 +3,7 @@ import { createHash, randomBytes, randomUUID } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { runInNewContext } from 'node:vm'
-import { validateNames } from '../src/rsvp-validation.ts'
+import { inviteFromSearch, validateNames } from '../src/rsvp-validation.ts'
 
 const backend = readFileSync(new URL('../backend/Code.gs', import.meta.url), 'utf8')
 const token = randomBytes(24).toString('base64url')
@@ -65,30 +65,13 @@ function fixture({ limit = 2, active = true, allowChildren = false, deadline = '
   return { app, post, responses, writes: () => writes, locked: () => locked }
 }
 
-test('проверка имён на клиенте', () => {
+test('персональная ссылка и проверка имён на клиенте', () => {
+  assert.equal(inviteFromSearch(`?invite=${token}`), token)
+  assert.equal(inviteFromSearch(`?invite=${token}&invite=${token}`), '')
+  assert.equal(inviteFromSearch('?invite=short'), '')
   assert.deepEqual(validateNames('Анна Орлова', [{ name: 'Иван Орлов', category: '' }]), ['', ''])
   assert.match(validateNames('Анна Орлова', [{ name: ' АННА   ОРЛОВА ', category: '' }])[1], /уже указано/)
   assert.match(validateNames('   ', [])[0], /Укажите/)
-})
-
-test('общая ссылка принимает больше восьми гостей и каждая новая отправка добавляет строку', () => {
-  const { post, responses, writes } = fixture({ limit: 0, active: false })
-  const requestId = randomUUID()
-  const values = {
-    invite: undefined,
-    party: undefined,
-    requestId: [requestId],
-    companionName: Array.from({ length: 12 }, (_, index) => `Гость Проверки ${index + 1}`),
-  }
-  assert.match(post(values), success)
-  assert.match(post(values), success)
-  assert.equal(writes(), 1)
-  assert.equal(responses[1][7], 13)
-  assert.equal(JSON.parse(responses[1][4]).length, 12)
-  assert.match(post({ invite: undefined, party: undefined }), success)
-  assert.equal(writes(), 2)
-  assert.equal(responses[2][7], 1)
-  assert.match(fixture({ deadline: '2020-01-01T23:59+03:00' }).post(values), /завершился/)
 })
 
 test('гость приходит один, учитывается один человек и серверное время', () => {

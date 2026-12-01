@@ -29,7 +29,7 @@ type WeddingConfig = {
   }
   contacts: { label: string; value: string; href: string }[]
   wishes: string | null
-  rsvp: { endpoint: string | null; allowChildren: boolean | null }
+  rsvp: { endpoint: string | null; personalInvites: true; allowChildren: boolean | null }
   palette: typeof defaults.palette
 }
 
@@ -38,7 +38,7 @@ type WeddingOverrides = Partial<Omit<WeddingConfig, 'couple' | 'event' | 'venue'
   event?: Partial<WeddingConfig['event']>
   venue?: Partial<WeddingConfig['venue']>
   photos?: Partial<WeddingConfig['photos']>
-  rsvp?: Partial<WeddingConfig['rsvp']>
+  rsvp?: Partial<Omit<WeddingConfig['rsvp'], 'personalInvites'>> & { personalInvites?: boolean }
   palette?: Partial<WeddingConfig['palette']>
 }
 
@@ -51,7 +51,7 @@ export const wedding: WeddingConfig = {
   event: { ...defaults.event, ...changes.event },
   venue: { ...defaults.venue, ...changes.venue },
   photos: { ...defaults.photos, ...changes.photos },
-  rsvp: { ...defaults.rsvp, ...changes.rsvp },
+  rsvp: { ...defaults.rsvp, ...changes.rsvp, personalInvites: true },
   palette: { ...defaults.palette, ...changes.palette },
 }
 

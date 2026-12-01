@@ -30,6 +30,7 @@
   "wishes": null,
   "rsvp": {
     "endpoint": null,
+    "personalInvites": true,
     "allowChildren": null
   },
   "palette": {

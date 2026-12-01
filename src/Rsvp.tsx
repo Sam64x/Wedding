@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { deadlineFormatter, rsvpDeadline, rsvpEndpoint, wedding } from './config/wedding'
-import { commentLimit, nameLimit, validateNames } from './rsvp-validation'
+import { commentLimit, inviteFromSearch, maxCompanions, nameLimit, validateNames } from './rsvp-validation'
 import type { Category, Companion, Status } from './rsvp-validation'
 
 const statuses: { value: Status; label: string }[] = [
@@ -18,6 +18,7 @@ function ContactNote() {
 }
 
 export function Rsvp() {
+  const token = inviteFromSearch(window.location.search)
   const [closed, setClosed] = useState(() => Boolean(rsvpDeadline && Date.now() > rsvpDeadline.getTime()))
 
   useEffect(() => {
@@ -40,10 +41,11 @@ export function Rsvp() {
     }
   }, [])
 
-  const enabled = Boolean(rsvpEndpoint && rsvpDeadline && !closed)
+  const enabled = Boolean(rsvpEndpoint && token && rsvpDeadline && !closed)
   let note = ''
   if (closed) note = 'Срок приёма ответов завершился.'
   else if (!rsvpEndpoint || !rsvpDeadline) note = 'Приём ответов пока закрыт.'
+  else if (!token) note = 'Откройте персональную ссылку из приглашения, чтобы отправить ответ.'
 
   return (
     <section className="rsvp section" id="rsvp" aria-labelledby="rsvp-title" tabIndex={-1}>
@@ -55,41 +57,50 @@ export function Rsvp() {
           {enabled && <p>Если форма недоступна, сообщите нам о своём решении. <ContactNote /></p>}
         </div>
         {enabled || import.meta.env.DEV
-          ? <RsvpForm enabled={enabled} note={note} />
+          ? <RsvpForm enabled={enabled} token={token} note={note} />
           : <div className="rsvp-paper rsvp-message"><h3>{note}</h3><p><ContactNote /></p></div>}
       </div>
     </section>
   )
 }
 
-function RsvpForm({ enabled, note }: { enabled: boolean; note: string }) {
+function RsvpForm({ enabled, token, note }: { enabled: boolean; token: string; note: string }) {
   const [status, setStatus] = useState<Status | ''>('')
+  const [party, setParty] = useState<'solo' | 'with' | ''>('')
   const [respondent, setRespondent] = useState('')
   const [companions, setCompanions] = useState<(Companion & { id: number })[]>([])
   const [errors, setErrors] = useState<string[]>([])
   const [submitError, setSubmitError] = useState('')
   const nextId = useRef(1)
   const requestId = useRef<HTMLInputElement>(null)
-  const showCompanions = status === 'yes'
+  const showCompanions = status === 'yes' && party === 'with'
 
   function resetRequestId() {
     if (requestId.current) requestId.current.value = ''
     setSubmitError('')
   }
 
-  function addCompanion() {
+  function addCompanion(focus: boolean) {
     const id = nextId.current++
     setCompanions((current) => [...current, { id, name: '', category: '' }])
     resetRequestId()
-    requestAnimationFrame(() => document.getElementById(`companion-${id}`)?.focus())
+    if (focus) requestAnimationFrame(() => document.getElementById(`companion-${id}`)?.focus())
   }
 
   function selectStatus(value: Status) {
     setStatus(value)
     if (value !== 'yes') {
+      setParty('')
       setCompanions([])
     }
     setErrors([])
+  }
+
+  function selectParty(value: 'solo' | 'with') {
+    setParty(value)
+    setErrors([])
+    if (value === 'solo') setCompanions([])
+    else if (!companions.length) addCompanion(false)
   }
 
   function updateCompanion(id: number, patch: Partial<Companion>) {
@@ -117,6 +128,10 @@ function RsvpForm({ enabled, note }: { enabled: boolean; note: string }) {
       setErrors(problems)
       const fieldId = firstError === 0 ? 'respondent' : `companion-${activeCompanions[firstError - 1].id}`
       requestAnimationFrame(() => document.getElementById(fieldId)?.focus())
+    } else if (showCompanions && !activeCompanions.length) {
+      event.preventDefault()
+      setSubmitError('Добавьте сопровождающего или выберите «Приду один/одна».')
+      document.getElementById('add-companion')?.focus()
     } else if (!requestId.current.value) {
       requestId.current.value = crypto.randomUUID()
     }
@@ -126,6 +141,7 @@ function RsvpForm({ enabled, note }: { enabled: boolean; note: string }) {
     <form className="rsvp-paper rsvp-form" action={enabled ? rsvpEndpoint ?? undefined : undefined}
       method="post" encType="application/x-www-form-urlencoded" onChange={resetRequestId} onSubmit={submit}>
       {note && <p className="form-notice">{note} <ContactNote /></p>}
+      <input type="hidden" name="invite" value={token} />
       <input type="hidden" name="requestId" ref={requestId} />
       <div className="field">
         <label htmlFor="respondent">Ваше имя и фамилия</label>
@@ -144,6 +160,13 @@ function RsvpForm({ enabled, note }: { enabled: boolean; note: string }) {
           </label>)}
         </div>
       </fieldset>
+      {status === 'yes' && <fieldset>
+        <legend>Кто будет с вами?</legend>
+        <div className="choices">
+          <label className="choice"><input type="radio" name="party" value="solo" checked={party === 'solo'} onChange={() => selectParty('solo')} required />Приду один/одна</label>
+          <label className="choice"><input type="radio" name="party" value="with" checked={party === 'with'} onChange={() => selectParty('with')} required />Приду с сопровождающими</label>
+        </div>
+      </fieldset>}
       {showCompanions && <div className="companion-list">
         {companions.map((companion, index) => {
           const field = `companion-${companion.id}`
@@ -166,7 +189,7 @@ function RsvpForm({ enabled, note }: { enabled: boolean; note: string }) {
             <button type="button" className="text-button" aria-label={`Удалить сопровождающего ${index + 1}`} onClick={() => removeCompanion(companion.id)}>Удалить</button>
           </div>
         })}
-        <button id="add-companion" type="button" className="button button-outline" onClick={addCompanion}>Добавить гостя</button>
+        <button id="add-companion" type="button" className="button button-outline" disabled={companions.length >= maxCompanions} onClick={() => addCompanion(true)}>Добавить сопровождающего</button>
       </div>}
       <div className="field">
         <label htmlFor="comment">Комментарий <span>(необязательно)</span></label>
