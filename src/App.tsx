@@ -180,7 +180,7 @@ function WeddingCalendar({ date }: { date: Date }) {
         </td>
       })}</tr></tbody>
     </table>
-    <span className="calendar-note" lang="en">Save the Date</span>
+    <span className="calendar-note" lang="en">Save the date</span>
   </section>
 }
 
