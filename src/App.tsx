@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { AnchorHTMLAttributes, MouseEvent, ReactNode } from 'react'
 import seal from './assets/wax-seal.svg'
 import envelope from './assets/envelope.svg'
@@ -51,7 +51,7 @@ function Navigation() {
     <header className="site-header">
       <SectionLink className="skip-link button" section="invitation">Перейти к приглашению</SectionLink>
       <div className="header-inner">
-        <SectionLink section="cover" className="wordmark" aria-label="В начало приглашения">
+        <SectionLink section="invitation" className="wordmark" aria-label="В начало приглашения">
           {hasNames ? `${names[0]} & ${names[1]}` : 'Свадьба'}
         </SectionLink>
         <nav className="nav-inline" aria-label="Разделы приглашения">
@@ -86,63 +86,66 @@ function Navigation() {
   )
 }
 
-function Envelope({ opened }: { opened: boolean }) {
+function Envelope() {
   const initials = names.map((name) => Array.from(name ?? '')[0]).join('')
   return (
-    <div className={`envelope${opened ? ' envelope-open' : ''}`} aria-hidden="true">
-      <div className="envelope-shadow" />
-      <div className="envelope-back" />
-      <div className="envelope-letter"><span className="divider" /><em>{hasNames ? names.join(' & ') : 'Приглашение'}</em></div>
-      <svg className="envelope-pocket" viewBox="0 0 760 490" fill="none">
-        <path d="M16 16L380 288 744 16V466Q744 474 736 474H24Q16 474 16 466Z" fill="#691F2B" />
-        <path d="M24 474 380 205 736 474Z" fill="#4A111B" stroke="#A75559" strokeOpacity=".48" />
+    <span className="envelope" aria-hidden="true">
+      <span className="envelope-back" />
+      <span className="envelope-letter">
+        <span className="divider" />
+        <em>Приглашение</em>
+      </span>
+      <svg className="envelope-pocket" viewBox="0 0 760 490">
+        <defs>
+          <linearGradient id="envelope-sides" x2="0" y2="1">
+            <stop stopColor="#792534" />
+            <stop offset="1" stopColor="#4A101B" />
+          </linearGradient>
+          <linearGradient id="envelope-front" x2=".2" y2="1">
+            <stop stopColor="#7E2937" />
+            <stop offset="1" stopColor="#581825" />
+          </linearGradient>
+        </defs>
+        <path d="M16 16 380 266 744 16V462A12 12 0 0 1 732 474H28A12 12 0 0 1 16 462Z" fill="url(#envelope-sides)" />
+        <path d="M20 470 364 226Q380 214 396 226L740 470A12 12 0 0 1 732 474H28A12 12 0 0 1 20 470Z" fill="url(#envelope-front)" />
+        <path d="M20 470 364 226Q380 214 396 226L740 470" fill="none" stroke="#ECBEB1" strokeOpacity=".23" strokeWidth="2" />
       </svg>
-      <div className="envelope-flap"><img src={envelope} width="760" height="490" alt="" draggable="false" /></div>
-      <div className="envelope-seal">
+      <img className="envelope-flap" src={envelope} width="760" height="490" alt="" draggable="false" />
+      <span className="envelope-seal">
         <img src={seal} width="160" height="160" alt="" draggable="false" />
         {hasNames && <span>{initials}</span>}
-      </div>
-    </div>
+      </span>
+    </span>
   )
 }
 
-function Cover() {
-  const [opened, setOpened] = useState(false)
-  const timer = useRef<number | undefined>(undefined)
-  useEffect(() => () => window.clearTimeout(timer.current), [])
+function Cover({ onOpen }: { onOpen: () => void }) {
+  const [opening, setOpening] = useState(false)
 
   function open() {
-    window.clearTimeout(timer.current)
-    if (opened || matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      setOpened(true)
-      navigateTo('invitation')
-      return
-    }
-    setOpened(true)
-    timer.current = window.setTimeout(() => navigateTo('invitation'), 750)
+    if (opening) return
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) onOpen()
+    else setOpening(true)
   }
 
   return (
-    <section className="cover" id="cover" aria-labelledby="cover-title" tabIndex={-1}>
+    <main className={`cover${opening ? ' cover-opening' : ''}`} aria-labelledby="cover-title" onAnimationEnd={(event) => {
+      if (event.target === event.currentTarget && opening) onOpen()
+    }}>
       <div className="cover-frame">
+        <span className="botanical cover-leaves" aria-hidden="true" />
         <div className="cover-copy">
           <p className="eyebrow">Свадебное приглашение</p>
-          <h1 id="cover-title" className={hasNames || import.meta.env.DEV ? 'cover-names' : undefined}>
-            {hasNames || import.meta.env.DEV ? <>{names[0] || 'Имя'} <i>&amp;</i> {names[1] || 'Имя'}</> : 'Приглашаем на свадьбу'}
+          <h1 id="cover-title">
+            {hasNames ? <>{names[0]} <i>&amp;</i> {names[1]}</> : 'Приглашаем на свадьбу'}
           </h1>
-          <span className="divider cover-divider" aria-hidden="true" />
-          {eventDate ? <time className="cover-date" dateTime={eventDate.toISOString()}>{dateText}</time> : import.meta.env.DEV && <p className="cover-date">Дата уточняется</p>}
         </div>
-        <div className="cover-art">
-          <span className="botanical cover-leaves" aria-hidden="true" />
-          <Envelope opened={opened} />
-        </div>
-        <div className="cover-actions">
-          <button type="button" className="button button-primary" onClick={open}>Открыть приглашение</button>
-          <SectionLink section="invitation" className="skip-envelope" onClick={() => window.clearTimeout(timer.current)}>Пропустить анимацию</SectionLink>
-        </div>
+        <button type="button" className="cover-open" aria-disabled={opening || undefined} onClick={open}>
+          <Envelope />
+          <span className="button button-primary">Открыть приглашение</span>
+        </button>
       </div>
-    </section>
+    </main>
   )
 }
 
@@ -200,22 +203,26 @@ const outfits = [
 ]
 
 export function App() {
-  useEffect(() => {
-    const anchor = location.hash.slice(1)
-    if (!anchor) return
-    const frame = requestAnimationFrame(() => document.getElementById(anchor)?.scrollIntoView())
-    return () => cancelAnimationFrame(frame)
-  }, [])
+  const [opened, setOpened] = useState(false)
+  useLayoutEffect(() => {
+    if (!opened) return
+    const anchor = document.getElementById(location.hash.slice(1))
+    const target = anchor ?? document.getElementById('invitation')
+    target?.focus({ preventScroll: true })
+    if (anchor) anchor.scrollIntoView({ behavior: 'instant' })
+    else window.scrollTo({ top: 0, behavior: 'instant' })
+  }, [opened])
+
+  if (!opened) return <Cover onOpen={() => setOpened(true)} />
 
   const detailsMissing = !hasNames || !eventDate || !rsvpDeadline || !rsvpEndpoint
   return <>
     <Navigation />
     <main>
-      <Cover />
       <section className="invitation section" id="invitation" aria-labelledby="invitation-title" tabIndex={-1}>
         <div className="invitation-inner">
           <span className="botanical invitation-leaves" aria-hidden="true" />
-          <h2 id="invitation-title">Дорогие наши<br />родные и друзья!</h2>
+          <h1 id="invitation-title">Дорогие наши<br />родные и друзья!</h1>
           <p>В нашей жизни наступает особенный день, и мы хотим разделить его с вами. Будем счастливы видеть вас на нашей свадьбе и вместе создать воспоминания, которые останутся с нами навсегда.</p>
           {detailsMissing && <p className="configuration-note">Некоторые детали приглашения ещё уточняются.</p>}
           <span className="divider" aria-hidden="true" />
@@ -271,7 +278,7 @@ export function App() {
     </main>
     <footer className="footer">
       <span className="divider" aria-hidden="true" />
-      <SectionLink section="cover">{hasNames ? names.join(' & ') : 'До встречи!'}</SectionLink>
+      <SectionLink section="invitation">{hasNames ? names.join(' & ') : 'До встречи!'}</SectionLink>
       {eventDate && <time dateTime={eventDate.toISOString()}>{dateText}</time>}
     </footer>
   </>
