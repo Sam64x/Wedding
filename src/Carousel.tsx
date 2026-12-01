@@ -1,48 +1,65 @@
 import { useId, useRef, useState } from 'react'
-import type { ReactNode } from 'react'
+import type { CSSProperties, PointerEvent, ReactNode } from 'react'
 
-export function Carousel({ title, slides, className = '' }: { title: string; slides: { label: string; content: ReactNode }[]; className?: string }) {
+export function Carousel({ title, slides }: { title: string; slides: { label: string; content: ReactNode }[] }) {
   const [active, setActive] = useState(0)
-  const track = useRef<HTMLUListElement>(null)
-  const titleId = useId()
+  const [displacement, setDisplacement] = useState<number | null>(null)
+  const drag = useRef<{ pointerId: number; x: number } | null>(null)
   const trackId = useId()
-  const last = slides.length - 1
+  const count = slides.length
+  const middle = Math.floor(count / 2)
 
   function go(index: number) {
-    const list = track.current
-    if (!list) return
-    const slide = Math.min(last, Math.max(0, index))
-    list.scrollTo({
-      left: list.clientWidth * slide,
-      behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
-    })
+    setActive((index + count) % count)
   }
 
-  return <section className={`carousel ${className}`} aria-labelledby={titleId}>
-    <h3 id={titleId}>{title}</h3>
-    <ul className="carousel-track" id={trackId} ref={track} tabIndex={0} aria-labelledby={titleId}
-      onScroll={(event) => {
-        const { scrollLeft, clientWidth } = event.currentTarget
-        if (clientWidth) setActive(Math.min(last, Math.max(0, Math.round(scrollLeft / clientWidth))))
+  function finish(event: PointerEvent<HTMLUListElement>) {
+    if (drag.current?.pointerId !== event.pointerId) return
+    const distance = event.clientX - drag.current.x
+    drag.current = null
+    setDisplacement(null)
+    if (event.type === 'pointerup' && Math.abs(distance) >= 42) go(active + (distance < 0 ? 1 : -1))
+  }
+
+  return <section className="carousel" aria-label={title} aria-roledescription="карусель">
+    <ul className="carousel-track" id={trackId} tabIndex={0} aria-label={title}
+      data-dragging={displacement !== null ? '' : undefined}
+      style={{ '--drag-x': `${displacement ?? 0}px` } as CSSProperties}
+      onPointerDown={(event) => {
+        if (!event.isPrimary || event.button !== 0 || drag.current) return
+        drag.current = { pointerId: event.pointerId, x: event.clientX }
+        event.currentTarget.setPointerCapture(event.pointerId)
+        setDisplacement(0)
       }}
+      onPointerMove={(event) => {
+        if (drag.current?.pointerId !== event.pointerId) return
+        const limit = event.currentTarget.clientWidth * .32
+        setDisplacement(Math.max(-limit, Math.min(limit, event.clientX - drag.current.x)))
+      }}
+      onPointerUp={finish} onPointerCancel={finish} onLostPointerCapture={finish}
       onKeyDown={(event) => {
         if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
         event.preventDefault()
         go(active + (event.key === 'ArrowLeft' ? -1 : 1))
       }}>
-      {slides.map(({ label, content }) => <li key={label}>{content}</li>)}
+      {slides.map(({ label, content }, index) => {
+        const position = (index - active + count + middle) % count - middle
+        return <li key={label} data-position={position} aria-hidden={position !== 0}
+          style={{ '--position': position } as CSSProperties}>{content}</li>
+      })}
     </ul>
     <div className="carousel-controls">
-      <button type="button" className="carousel-arrow" aria-label="Предыдущий слайд" aria-controls={trackId} aria-disabled={active === 0} onClick={() => go(active - 1)}>
+      <button type="button" className="carousel-arrow" aria-label="Предыдущий цвет" aria-controls={trackId} onClick={() => go(active - 1)}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5-7 7 7 7" /></svg>
       </button>
       <div className="carousel-dots">
         {slides.map(({ label }, index) => <button type="button" key={label} aria-label={label} aria-controls={trackId}
           aria-current={active === index ? 'true' : undefined} onClick={() => go(index)} />)}
       </div>
-      <button type="button" className="carousel-arrow" aria-label="Следующий слайд" aria-controls={trackId} aria-disabled={active === last} onClick={() => go(active + 1)}>
+      <button type="button" className="carousel-arrow" aria-label="Следующий цвет" aria-controls={trackId} onClick={() => go(active + 1)}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 5 7 7-7 7" /></svg>
       </button>
     </div>
+    <span className="carousel-status" aria-live="polite">{slides[active].label}</span>
   </section>
 }

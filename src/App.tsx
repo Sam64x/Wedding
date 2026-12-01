@@ -225,24 +225,11 @@ function Gallery({ photos, className = '' }: { photos: Photo[]; className?: stri
 }
 
 const shades = [
-  { name: 'Бордовый', color: wedding.palette.burgundy },
-  { name: 'Пыльная роза', color: wedding.palette.wine },
-  { name: 'Нежно-розовый', color: wedding.palette.rose },
-  { name: 'Оливковый', color: wedding.palette.forest },
-  { name: 'Слоновая кость', color: wedding.palette.ivory },
-]
-
-const outfits = [
-  { title: 'Женские образы', looks: [
-    { file: 'women-burgundy.webp', label: 'Бордовое платье' },
-    { file: 'women-dusty-rose.webp', label: 'Платье оттенка пыльной розы' },
-    { file: 'women-blush.webp', label: 'Нежно-розовое платье' },
-  ] },
-  { title: 'Мужские образы', looks: [
-    { file: 'men-olive.webp', label: 'Оливковый костюм' },
-    { file: 'men-burgundy.webp', label: 'Бордовый пиджак' },
-    { file: 'men-ivory.webp', label: 'Костюм цвета слоновой кости' },
-  ] },
+  { name: 'Бордовый', color: wedding.palette.burgundy, file: 'burgundy', men: 'Бордовый пиджак', women: 'Бордовое платье' },
+  { name: 'Пыльная роза', color: wedding.palette.wine, file: 'dusty-rose', men: 'Костюм оттенка пыльной розы', women: 'Платье оттенка пыльной розы' },
+  { name: 'Нежно-розовый', color: wedding.palette.rose, file: 'blush', men: 'Нежно-розовый пиджак', women: 'Нежно-розовое платье' },
+  { name: 'Оливковый', color: wedding.palette.forest, file: 'olive', men: 'Оливковый костюм', women: 'Оливковое платье' },
+  { name: 'Слоновая кость', color: wedding.palette.ivory, file: 'ivory', men: 'Костюм цвета слоновой кости', women: 'Топ и брюки цвета слоновой кости' },
 ]
 
 export function App() {
@@ -303,22 +290,23 @@ export function App() {
       <section className="dress-code section" id="dress-code" aria-labelledby="dress-title" tabIndex={-1}>
         <h2 id="dress-title">Дресс-код</h2>
         <p>Будем рады, если в своих образах вы поддержите цветовую палитру нашего торжества.</p>
-        <Carousel className="palette-carousel" title="Палитра" slides={shades.map(({ name, color }) => ({
+        <Carousel title="Палитра и образы" slides={shades.map(({ name, color, file, men, women }) => ({
           label: name,
-          content: <figure className="swatch">
-            <span style={{ backgroundColor: color }} aria-hidden="true" />
-            <figcaption>{name}</figcaption>
-          </figure>,
+          content: <article className="color-card">
+            <header className="color-card-header">
+              <span style={{ backgroundColor: color }} aria-hidden="true" />
+              <h3>{name}</h3>
+            </header>
+            <figure className="outfit">
+              <img src={photoUrl(`men-${file}.webp`)} alt={men} width="543" height="724" loading="lazy" decoding="async" draggable={false} />
+              <figcaption>Мужской образ</figcaption>
+            </figure>
+            <figure className="outfit">
+              <img src={photoUrl(`women-${file}.webp`)} alt={women} width="543" height="724" loading="lazy" decoding="async" draggable={false} />
+              <figcaption>Женский образ</figcaption>
+            </figure>
+          </article>,
         }))} />
-        <div className="outfit-examples">
-          {outfits.map(({ title, looks }) => <Carousel key={title} title={title} slides={looks.map(({ file, label }) => ({
-            label,
-            content: <figure className="outfit">
-              <img src={photoUrl(file)} alt={label} width="543" height="724" loading="lazy" decoding="async" />
-              <figcaption>{label}</figcaption>
-            </figure>,
-          }))} />)}
-        </div>
       </section>
       <section className="details section" id="details" aria-labelledby="details-title" tabIndex={-1}>
         <h2 id="details-title">Детали</h2>

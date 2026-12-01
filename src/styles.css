@@ -249,23 +249,51 @@ p { overflow-wrap: anywhere; }
 .timeline p { margin-top: .5rem; }
 .timeline time { color: var(--color-burgundy); font-weight: 600; }
 .dress-code { background: var(--paper); }
-.palette-carousel { max-width: 30rem; margin: clamp(1.6rem, 4vw, 2.75rem) auto 0; }
-.outfit-examples { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); max-width: 51rem; gap: clamp(2rem, 5vw, 4rem); margin: clamp(2.25rem, 6vw, 4.5rem) auto 0; }
-.carousel { min-width: 0; color: var(--color-burgundy); }
-.carousel h3 { margin-bottom: .95rem; font-size: clamp(1.95rem, 4vw, 2.65rem); }
-.carousel-track { display: flex; overflow: auto hidden; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 0; padding: 0; list-style: none; box-shadow: 0 .45rem 1.2rem rgb(59 12 20 / .08); }
-.carousel-track::-webkit-scrollbar { display: none; }
-.carousel-track > li { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; }
-.carousel figure { height: 100%; display: grid; grid-template-rows: auto 1fr; padding: .45rem; border: 1px solid var(--border); background: var(--color-surface); }
-.carousel figcaption { display: grid; place-items: center; min-height: 2.7rem; padding: .4rem; font-size: .875rem; line-height: 1.35; }
-.swatch span { display: block; width: 100%; aspect-ratio: 2.5; border: 1px solid rgb(59 12 20 / .14); }
-.outfit img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; background: var(--color-beige); }
-.carousel-controls { display: flex; align-items: center; justify-content: space-between; gap: .25rem; margin-top: .75rem; }
+.carousel { max-width: 52rem; margin: clamp(1.6rem, 4vw, 2.75rem) auto 0; color: var(--color-burgundy); }
+.carousel-track {
+  display: grid;
+  isolation: isolate;
+  overflow: clip;
+  margin: 0;
+  padding: .75rem 0 1.15rem;
+  list-style: none;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  cursor: grab;
+}
+.carousel-track[data-dragging] { cursor: grabbing; }
+.carousel-track > li {
+  grid-area: 1 / 1;
+  justify-self: center;
+  width: min(74%, 21rem);
+  min-width: 0;
+  z-index: 1;
+  opacity: 0;
+  transform: translateX(calc(var(--position) * 63% + var(--drag-x))) scale(.87);
+  transition: transform 375ms cubic-bezier(.22, .75, .24, 1), opacity 260ms ease;
+}
+.carousel-track[data-dragging] > li { transition: none; }
+.carousel-track > li:is([data-position="-1"], [data-position="1"]) { opacity: .63; }
+.carousel-track > li[data-position="0"] { opacity: 1; z-index: 2; transform: translateX(var(--drag-x)); }
+.color-card {
+  height: 100%;
+  padding: clamp(.55rem, 2vw, .95rem);
+  border: 1px solid var(--border);
+  background: var(--paper) var(--color-surface);
+  box-shadow: 0 .5rem 1rem rgb(59 12 20 / .15);
+}
+.color-card-header { display: grid; gap: .55rem; margin-bottom: clamp(.85rem, 3vw, 1.25rem); }
+.color-card-header span { display: block; height: clamp(2.4rem, 6vw, 3.75rem); border: 1px solid rgb(59 12 20 / .22); }
+.color-card h3 { font-size: clamp(1.55rem, 4.5vw, 2.25rem); }
+.outfit + .outfit { margin-top: .85rem; }
+.outfit img { width: min(100%, 15rem); height: auto; margin-inline: auto; aspect-ratio: 3 / 4; object-fit: cover; background: var(--color-beige); }
+.outfit figcaption { margin-top: .35rem; font-size: .875rem; line-height: 1.35; }
+.carousel-controls { display: flex; align-items: center; justify-content: space-between; gap: .25rem; width: min(100%, 21rem); margin: .25rem auto 0; }
+.carousel-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .carousel-dots { display: flex; }
 .carousel-arrow, .carousel-dots button { display: grid; place-items: center; height: 2.75rem; padding: 0; color: var(--color-burgundy); background: none; border: 0; }
 .carousel-arrow { width: 2.75rem; border: 1px solid var(--border); border-radius: 50%; }
-.carousel-arrow:hover:not([aria-disabled='true']) { color: var(--color-ivory); background: var(--color-burgundy); }
-.carousel-arrow[aria-disabled='true'] { opacity: .43; cursor: default; }
+.carousel-arrow:hover { color: var(--color-ivory); background: var(--color-burgundy); }
 .carousel-arrow svg { width: 1.1rem; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .carousel-dots button { width: clamp(1.55rem, 6vw, 2rem); }
 .carousel-dots button::after { content: ''; width: .44rem; height: .44rem; border: 1px solid var(--color-wine); border-radius: 50%; }
