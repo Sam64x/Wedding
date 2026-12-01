@@ -18,7 +18,7 @@ class RsvpError extends Error {}
 
 function doGet() {
   const siteUrl = readSiteUrl_(PropertiesService.getScriptProperties().getProperty('SITE_URL'));
-  return resultPage_(false, 'Откройте персональную ссылку из приглашения, чтобы отправить ответ.', siteUrl);
+  return resultPage_(false, 'Откройте сайт-приглашение, чтобы отправить ответ.', siteUrl);
 }
 
 function doPost(event) {
@@ -33,7 +33,9 @@ function doPost(event) {
     const allowChildren = properties.ALLOW_CHILDREN === 'true';
     const answer = readAnswer_(event, allowChildren);
     saveAnswer_(properties.SPREADSHEET_ID, deadline, answer, allowChildren);
-    return resultPage_(true, 'Чтобы изменить ответ, снова откройте исходную персональную ссылку.', siteUrl);
+    return resultPage_(true, answer.personal
+      ? 'Чтобы изменить ответ, снова откройте исходную персональную ссылку.'
+      : 'Ваш ответ передан организаторам. Если планы изменятся, свяжитесь с ними.', siteUrl);
   } catch (error) {
     return resultPage_(false, error instanceof RsvpError ? error.message : RSVP_ERRORS.server, siteUrl);
   }
@@ -60,7 +62,7 @@ function readAnswer_(event, allowChildren) {
   }
   const fields = event.parameters || {};
   const token = readField_(fields, 'invite', true);
-  if (!/^[A-Za-z0-9_-]{22,64}$/.test(token)) throw new RsvpError(RSVP_ERRORS.invite);
+  if (token && !/^[A-Za-z0-9_-]{22,64}$/.test(token)) throw new RsvpError(RSVP_ERRORS.invite);
   const requestId = readField_(fields, 'requestId').toLowerCase();
   if (!/^[\da-f]{8}-[\da-f]{4}-4[\da-f]{3}-[89ab][\da-f]{3}-[\da-f]{12}$/.test(requestId)) {
     throw new RsvpError(RSVP_ERRORS.invalid);
@@ -71,10 +73,14 @@ function readAnswer_(event, allowChildren) {
   const rawComment = readField_(fields, 'comment', true);
   if (rawComment.length > 500) throw new RsvpError(RSVP_ERRORS.invalid);
   const comment = rawComment.normalize('NFC').replace(/\r\n?/g, '\n').trim();
-  const companions = status === 'yes' ? readCompanions_(fields, allowChildren, respondent) : [];
+  const companions = status === 'yes' ? readCompanions_(fields, allowChildren, respondent, Boolean(token)) : [];
+  const hash = token ? hashToken_(token) : 'rsvp:' + requestId;
+  return { hash, personal: Boolean(token), requestId, status, respondent, companions, comment };
+}
+
+function hashToken_(token) {
   const digest = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, token, Utilities.Charset.UTF_8);
-  const hash = digest.map((byte) => (byte & 255).toString(16).padStart(2, '0')).join('');
-  return { hash, requestId, status, respondent, companions, comment };
+  return digest.map((byte) => (byte & 255).toString(16).padStart(2, '0')).join('');
 }
 
 function readField_(fields, key, optional) {
@@ -93,14 +99,14 @@ function readName_(value) {
   return name;
 }
 
-function readCompanions_(fields, allowChildren, respondent) {
-  const party = readField_(fields, 'party');
+function readCompanions_(fields, allowChildren, respondent, personal) {
   const names = fields.companionName || [];
   const categories = fields.companionCategory || [];
-  if (!Array.isArray(names) || !Array.isArray(categories) || !['solo', 'with'].includes(party)) throw new RsvpError(RSVP_ERRORS.invalid);
-  if (names.length > 8) throw new RsvpError(RSVP_ERRORS.limit);
-  if ((party === 'solo' && names.length) || (party === 'with' && !names.length) ||
+  if (!Array.isArray(names) || !Array.isArray(categories) ||
       (categories.length && (!allowChildren || categories.length !== names.length))) {
+    throw new RsvpError(RSVP_ERRORS.invalid);
+  }
+  if (personal && readField_(fields, 'party') !== (names.length ? 'with' : 'solo')) {
     throw new RsvpError(RSVP_ERRORS.invalid);
   }
   const used = new Set([respondent.toLocaleLowerCase('ru-RU')]);
@@ -120,22 +126,25 @@ function saveAnswer_(sheetId, deadline, answer, allowChildren) {
   if (!lock.tryLock(10000)) throw new RsvpError(RSVP_ERRORS.busy);
   try {
     const workbook = SpreadsheetApp.openById(sheetId);
-    const invites = readSheet_(workbook, 'Invites', INVITE_HEADERS);
-    const inviteRow = findRow_(invites, answer.hash);
-    if (!inviteRow) throw new RsvpError(RSVP_ERRORS.invite);
-    const [, , limit, active] = invites.getRange(inviteRow, 1, 1, INVITE_HEADERS.length).getValues()[0];
-    if (active !== true) throw new RsvpError(RSVP_ERRORS.invite);
-    if (!Number.isInteger(limit) || limit < 0 || limit > 8) throw new Error('Invalid invite limit');
+    if (answer.personal) {
+      const invites = readSheet_(workbook, 'Invites', INVITE_HEADERS);
+      const inviteRow = findRow_(invites, answer.hash);
+      if (!inviteRow) throw new RsvpError(RSVP_ERRORS.invite);
+      const [, , limit, active] = invites.getRange(inviteRow, 1, 1, INVITE_HEADERS.length).getValues()[0];
+      if (active !== true) throw new RsvpError(RSVP_ERRORS.invite);
+      if (!Number.isInteger(limit) || limit < 0 || limit > 8) throw new Error('Invalid invite limit');
+      if (answer.companions.length > limit) throw new RsvpError(RSVP_ERRORS.limit);
+    }
 
     const responses = readSheet_(workbook, 'Responses', RESPONSE_HEADERS);
     const row = findRow_(responses, answer.hash);
+    if (row && !answer.personal) return;
     const prior = row ? responses.getRange(row, 10, 1, 2).getValues()[0] : ['', ''];
     const processed = prior[1] ? JSON.parse(prior[1]) : prior[0] ? [prior[0]] : [];
     if (!Array.isArray(processed)) throw new Error('Invalid response history');
     if (processed.includes(answer.requestId)) return;
     const now = new Date();
     if (now > deadline) throw new RsvpError(RSVP_ERRORS.deadline);
-    if (answer.companions.length > limit) throw new RsvpError(RSVP_ERRORS.limit);
     if (processed.length >= 1000) throw new RsvpError(RSVP_ERRORS.revisions);
     processed.push(answer.requestId);
 

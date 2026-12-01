@@ -7,6 +7,9 @@
     "dateTime": "2027-07-29T15:00+03:00",
     "rsvpDeadline": "2027-06-29T23:59:59+03:00"
   },
+  "rsvp": {
+    "endpoint": "https://script.google.com/macros/s/AKfycbwlSJCzHlsGO2sJXTlCoxLQ1dKUlOycnF94p6Bnoxg-qry7SReg7vkFqaG6mbVE3yNDeg/exec"
+  },
   "schedule": [
     { "time": "15:00", "title": "Начало торжества" }
   ]

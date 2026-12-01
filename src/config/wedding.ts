@@ -29,7 +29,7 @@ type WeddingConfig = {
   }
   contacts: { label: string; value: string; href: string }[]
   wishes: string | null
-  rsvp: { endpoint: string | null; personalInvites: true; allowChildren: boolean | null }
+  rsvp: { endpoint: string | null; allowChildren: boolean | null }
   palette: typeof defaults.palette
 }
 
@@ -38,7 +38,7 @@ type WeddingOverrides = Partial<Omit<WeddingConfig, 'couple' | 'event' | 'venue'
   event?: Partial<WeddingConfig['event']>
   venue?: Partial<WeddingConfig['venue']>
   photos?: Partial<WeddingConfig['photos']>
-  rsvp?: Partial<Omit<WeddingConfig['rsvp'], 'personalInvites'>> & { personalInvites?: boolean }
+  rsvp?: Partial<WeddingConfig['rsvp']>
   palette?: Partial<WeddingConfig['palette']>
 }
 
@@ -51,7 +51,7 @@ export const wedding: WeddingConfig = {
   event: { ...defaults.event, ...changes.event },
   venue: { ...defaults.venue, ...changes.venue },
   photos: { ...defaults.photos, ...changes.photos },
-  rsvp: { ...defaults.rsvp, ...changes.rsvp, personalInvites: true },
+  rsvp: { ...defaults.rsvp, ...changes.rsvp },
   palette: { ...defaults.palette, ...changes.palette },
 }
 
@@ -78,7 +78,8 @@ export const deadlineFormatter = new Intl.DateTimeFormat(wedding.locale, {
   day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: wedding.timeZone,
 })
 
-const endpoint = (import.meta.env.VITE_RSVP_ENDPOINT || wedding.rsvp.endpoint || '').trim()
+const localEndpoint = import.meta.env.DEV ? import.meta.env.VITE_RSVP_ENDPOINT : undefined
+const endpoint = (localEndpoint || wedding.rsvp.endpoint || import.meta.env.VITE_RSVP_ENDPOINT || '').trim()
 export const rsvpEndpoint = /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(endpoint) ? endpoint : null
 
 export function photoUrl(file: string) {
