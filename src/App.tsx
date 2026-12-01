@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { AnchorHTMLAttributes, MouseEvent, ReactNode } from 'react'
 import seal from './assets/wax-seal.svg'
 import envelope from './assets/envelope.svg'
+import heart from './assets/heart.png'
 import { dateFormatter, eventDate, photoUrl, rsvpDeadline, rsvpEndpoint, wedding } from './config/wedding'
 import type { Photo } from './config/wedding'
 import { Rsvp } from './Rsvp'
@@ -153,9 +154,7 @@ function Cover({ onOpen }: { onOpen: () => void }) {
 }
 
 function Heart({ className }: { className: string }) {
-  return <svg className={className} viewBox="0 0 64 64" aria-hidden="true">
-    <path d="M32 54C27 54 7 38 7 24C7 9 23 7 32 19C41 7 57 9 57 24C57 38 37 54 32 54Z" />
-  </svg>
+  return <img className={className} src={heart} width="1254" height="1254" alt="" decoding="async" />
 }
 
 function WeddingCalendar({ date }: { date: Date }) {
@@ -308,12 +307,19 @@ export function App() {
       </section>
       <section className="details section" id="details" aria-labelledby="details-title" tabIndex={-1}>
         <h2 id="details-title">Детали</h2>
-        <div className="detail-notes">
-          <p>Будем рады вашим тостам и тёплым словам. Просим вас воздержаться от традиционных криков «горько».</p>
-          <Heart className="detail-heart" />
-          <p>Мы очень ценим ваше внимание и просим обойтись без букетов. После свадьбы мы отправимся в путешествие и не успеем насладиться живыми цветами.</p>
-          <Heart className="detail-heart" />
-          <p>Пожалуйста, <SectionLink section="rsvp">заполните анкету</SectionLink>, чтобы подтвердить присутствие и помочь нам учесть все ваши пожелания.</p>
+        <div className="detail-cards">
+          <article className="detail-card">
+            <h3>Атмосфера</h3>
+            <p>От всего сердца просим вас воздержаться от криков «Горько» и сохранить атмосферу семейного праздника.</p>
+          </article>
+          <article className="detail-card">
+            <h3>Цветы</h3>
+            <p>Пожалуйста, не дарите нам живые цветы. Мы не успеем насладиться их красотой до отъезда в свадебное путешествие.</p>
+          </article>
+          <article className="detail-card">
+            <h3>Анкета</h3>
+            <p>Просим подтвердить ваше присутствие до 29 апреля 2027 года. Для этого <SectionLink section="rsvp">заполните анкету</SectionLink>.</p>
+          </article>
         </div>
         {wedding.wishes && <p>{wedding.wishes}</p>}
         {wedding.contacts.length > 0 && <address>{wedding.contacts.map((contact) => <a key={`${contact.label}-${contact.href}`} href={contact.href}>{contact.label} · {contact.value}</a>)}</address>}
