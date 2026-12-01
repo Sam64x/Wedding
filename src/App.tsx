@@ -168,7 +168,7 @@ function WeddingCalendar({ date }: { date: Date }) {
   const weekdays = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс']
 
   return <section className="wedding-calendar" id="date" aria-labelledby="calendar-title" tabIndex={-1}>
-    <h2 id="calendar-title">{month}</h2>
+    <h2 id="calendar-title">{"2027 " + month}</h2>
     <table aria-label={`Неделя свадьбы. ${dateText}`}>
       <thead><tr>{weekdays.map((day) => <th scope="col" key={day}>{day}</th>)}</tr></thead>
       <tbody><tr>{weekdays.map((day, index) => {
