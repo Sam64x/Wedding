@@ -465,7 +465,8 @@ p { overflow-wrap: anywhere; }
   pointer-events: none;
 }
 .detail-card--atmosphere { --detail-flower: url('./assets/cosmos-profile.svg'); }
-.detail-card--flowers, .detail-card--little-guests { --detail-flower: url('./assets/cosmos-bloom.svg'); }
+.detail-card--flowers { --detail-flower: url('./assets/cosmos-bloom.svg'); }
+.detail-card--little-guests { --detail-flower: url('./assets/cosmos-little-guests.svg'); }
 .detail-card--rsvp { --detail-flower: url('./assets/cosmos-sprig.svg'); }
 .detail-card h3 { margin-bottom: .85rem; color: #fff3ef; font: 400 clamp(2.2rem, 4vw, 3rem)/1.1 'Marck Script', var(--font-script); }
 .detail-card p { max-width: 32ch; font-size: clamp(.975rem, 1.35vw, 1.0625rem); line-height: 1.65; }
