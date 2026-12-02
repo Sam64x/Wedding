@@ -196,7 +196,7 @@ p { overflow-wrap: anywhere; }
 .invitation, .rsvp {
   position: relative;
   isolation: isolate;
-  background: linear-gradient(125deg, #552027, #9c2043 65%, #48141e);
+  background: #6e1426;
   color: var(--color-ivory);
 }
 
