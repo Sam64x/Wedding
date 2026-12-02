@@ -1,3 +1,4 @@
+import guestProgram from './config/guest-program.json'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { AnchorHTMLAttributes, MouseEvent, ReactNode } from 'react'
 import seal from './assets/wax-seal.svg'
@@ -22,7 +23,7 @@ const navigation = [
   ...(eventDate ? [{ section: 'date', label: 'Дата' }] : []),
   ...(showStory ? [{ section: 'story', label: 'История' }] : []),
   { section: 'venue', label: 'Место' },
-  ...(wedding.schedule.length ? [{ section: 'schedule', label: 'Программа' }] : []),
+  ...(guestProgram.length ? [{ section: 'schedule', label: 'Программа' }] : []),
   { section: 'dress-code', label: 'Дресс-код' },
   { section: 'details', label: 'Детали' },
   { section: 'rsvp', label: 'Ответить' },
@@ -280,13 +281,19 @@ export function App() {
           {venuePhotos.length > 0 && <a className="venue-photo-credit" href={wedding.venue.website} rel="noreferrer" target="_blank">Фото Crystal Garden</a>}
         </div>
       </section>
-      {wedding.schedule.length > 0 && <section className="schedule section" id="schedule" aria-labelledby="schedule-title" tabIndex={-1}>
-        <h2 id="schedule-title">Программа дня</h2>
-        <ol className="timeline">{wedding.schedule.map(({ time, title, description }, index) => <li key={`${time}-${index}`}>
-          {time && <time dateTime={time}>{time}</time>}
-          <div><h3>{title}</h3>{description && <p>{description}</p>}</div>
-        </li>)}</ol>
-        <p className="schedule-note">Время отдельных событий может немного меняться.</p>
+      {guestProgram.length > 0 && <section className="schedule section" id="schedule" aria-labelledby="schedule-title" tabIndex={-1}>
+        <div className="schedule-scroll">
+          <div className="scroll-paper">
+            <h2 id="schedule-title">Программа дня</h2>
+            <ol className="timeline">
+              {guestProgram.map(({ time, title }) => <li key={time}>
+                <time dateTime={time}>{time}</time>
+                <h3>{title}</h3>
+              </li>)}
+            </ol>
+            <p className="schedule-note">Время отдельных событий может немного меняться.</p>
+          </div>
+        </div>
       </section>}
       <section className="dress-code section" id="dress-code" aria-labelledby="dress-title" tabIndex={-1}>
         <h2 id="dress-title">Дресс-код</h2>
