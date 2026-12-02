@@ -257,7 +257,7 @@ export function App() {
     <main>
       <section className="invitation section" id="invitation" aria-labelledby="invitation-title" tabIndex={-1}>
         <div className="invitation-copy">
-          <span className="invitation-corners" aria-hidden="true"><span /><span /><span /><span /></span>
+          <span className="stitched-corners" aria-hidden="true"><span /><span /><span /><span /></span>
           <h1 id="invitation-title">Дорогие наши<br />родные и друзья!</h1>
           <p>В нашей жизни наступает особенный день. Мы приглашаем вас разделить с нами свадебное торжество{eventDate && <>, которое состоится <time dateTime={eventDate.toISOString()}>{shortDate.format(eventDate)}</time></>}.</p>
           {detailsMissing && <p className="configuration-note">Некоторые детали приглашения ещё уточняются.</p>}
