@@ -193,15 +193,16 @@ p { overflow-wrap: anywhere; }
   76%, 100% { opacity: 1; transform: translateY(-59%) rotate(-2deg); }
 }
 
-.invitation {
+.invitation, .rsvp {
   position: relative;
   isolation: isolate;
   background: linear-gradient(125deg, #552027, #9c2043 65%, #48141e);
   color: var(--color-ivory);
-  text-align: center;
 }
 
-.invitation::before {
+.invitation { text-align: center; }
+
+.invitation::before, .rsvp::before {
   content: '';
   position: absolute;
   z-index: -1;
@@ -478,37 +479,6 @@ p { overflow-wrap: anywhere; }
 .farewell-signature { margin-top: 1.25rem; color: var(--color-burgundy); font: italic 500 clamp(1.7rem, 4vw, 2.8rem)/1.4 var(--font-script); }
 .signature-heart { display: inline-block; width: 1.55em; height: auto; vertical-align: middle; margin-block: -.25em; margin-inline-start: -.2em; }
 
-.rsvp {
-  position: relative;
-  isolation: isolate;
-  overflow: clip;
-  color: var(--color-ivory);
-  background: linear-gradient(125deg, #552027, #7e0d2d 65%, #48141e);
-}
-.rsvp::before, .rsvp::after {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  width: clamp(12rem, 26vw, 25rem);
-  aspect-ratio: 210 / 310;
-  pointer-events: none;
-}
-.rsvp::before {
-  top: 5%;
-  right: min(calc(50% + 15rem), 81%);
-  transform: rotate(-17deg);
-  background: var(--color-rose);
-  opacity: .46;
-  mask: url('./assets/cosmos-bloom.svg') center / contain no-repeat;
-}
-.rsvp::after {
-  bottom: 3%;
-  left: min(calc(50% + 16rem), 82%);
-  transform: rotate(14deg);
-  background: var(--color-ivory);
-  opacity: .35;
-  mask: url('./assets/cosmos-profile.svg') center / contain no-repeat;
-}
 .rsvp-inner {
   display: grid;
   justify-items: center;
