@@ -249,13 +249,13 @@ export function App() {
     <Navigation />
     <main>
       <section className="invitation section" id="invitation" aria-labelledby="invitation-title" tabIndex={-1}>
-        <div className="invitation-inner">
-          <span className="botanical invitation-leaves" aria-hidden="true" />
+        <div className="invitation-copy">
+          <span className="invitation-corners" aria-hidden="true"><span /><span /><span /><span /></span>
           <h1 id="invitation-title">Дорогие наши<br />родные и друзья!</h1>
           <p>В нашей жизни наступает особенный день. Мы приглашаем вас разделить с нами свадебное торжество{eventDate && <>, которое состоится <time dateTime={eventDate.toISOString()}>{shortDate.format(eventDate)}</time></>}.</p>
           {detailsMissing && <p className="configuration-note">Некоторые детали приглашения ещё уточняются.</p>}
-          {eventDate && <WeddingCalendar date={eventDate} />}
         </div>
+        {eventDate && <WeddingCalendar date={eventDate} />}
       </section>
       {showStory && <section className="story section" id="story" aria-labelledby="story-title" tabIndex={-1}>
         <h2 id="story-title">Наша история</h2>

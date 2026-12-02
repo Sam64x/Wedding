@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="500" height="500" viewBox="0 0 500 500" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <g id="petal">
+      <path d="M-7-8C-13-17-23-40-20-54c1-5 5-7 9-5 4 2 5-3 9-4 5-1 6 5 10 4 4-2 8-2 10 3 6 12 0 32-11 48Z" fill="#bc7d79" fill-opacity=".19" stroke="#e3ae9f" stroke-width="1.15"/>
+      <path d="M-4-10c-6-12-11-27-12-39m15 38C-5-26-8-43-7-54M2-11c1-19 3-34 7-44M5-12c6-11 11-27 12-36M-13-43l-1-8m19 5 2-7m6 11 2-7" stroke="#d49b8f" stroke-width=".65" opacity=".8"/>
+    </g>
+    <g id="folded-petal">
+      <path d="M-6-8C-15-19-24-36-23-49c0-6 4-8 9-5 4 3 8-5 12-4 4 1 4 5 9 2 5-3 9 0 9 6 0 13-7 31-13 42Z" fill="#bc7d79" fill-opacity=".15" stroke="#e3ae9f" stroke-width="1.15"/>
+      <path d="M-4-11C-13-29-16-41-17-49M0-12c-5-13-7-28-7-39M3-12c3-16 7-29 8-38M-13-42l-2-7m19 9 2-8" stroke="#d49b8f" stroke-width=".65" opacity=".8"/>
+    </g>
+    <g id="pollen" stroke="#e1bb88" stroke-width=".88">
+      <path d="M-10-2c0-6 6-10 12-9 7 0 12 5 10 11-1 6-6 11-12 11C-7 11-12 5-10-2Z" fill="#ae795d" fill-opacity=".55"/>
+      <path d="m-7-1 1-3 3 1m1-5 2 2 3-1m2 2 2-2 2 2M0-2l2 2 3-1m3 1 1 2-2 2M-8 3l2 2 2-1m2-2 2 2 2-1m-4 5 2-2 2 2m3-2 2 1"/>
+    </g>
+    <g id="bloom">
+      <use href="#folded-petal" transform="rotate(12) scale(.93 1.03)"/>
+      <use href="#petal" transform="rotate(57) scale(.96 .94)"/>
+      <use href="#folded-petal" transform="rotate(102) scale(.84 1.03)"/>
+      <use href="#petal" transform="rotate(152) scale(.98 .91)"/>
+      <use href="#folded-petal" transform="rotate(193) scale(.9 1.02)"/>
+      <use href="#petal" transform="rotate(238) scale(.96 .94)"/>
+      <use href="#folded-petal" transform="rotate(282) scale(.86 1.04)"/>
+      <use href="#petal" transform="rotate(325) scale(.9 .92)"/>
+      <use href="#pollen"/>
+    </g>
+    <g id="profile">
+      <path d="M-5-5c-17-3-31-9-40-18-6-5-11-16-6-18 4-2 6 4 10 3 4-1 7 3 12 8C-17-18-12-11-5-5Zm6-3C-10-17-19-32-19-46c0-6 4-9 8-5 3 3 5-3 9-1 5 2 4 8 4 15L1-8Zm6 0c-1-13 3-31 13-40 4-4 8-2 8 2 0 5 6 2 7 6 3 7-17 26-28 32Zm5 3c13-9 28-14 40-12 6 2 7 7 2 10-10 6-24 6-42 2Z" fill="#bc7d79" fill-opacity=".2" stroke="#e3ae9f" stroke-width="1.18"/>
+      <path d="M-10-9c-9-7-22-17-32-26m28 22c-12-6-23-13-28-18M-2-12c-7-13-12-25-13-35m16 32c-2-12-3-20-3-28m13 29c7-13 15-24 21-27M8-14c3-10 8-18 14-26m-3 34c10-4 20-6 29-6" stroke="#d49b8f" stroke-width=".67"/>
+      <path d="M-21-7C-12-9-6-5 1-6c8-1 16-3 25-1C16 1 7 7 1 8c-6 1-15-5-22-15Z" fill="#a57b57" fill-opacity=".36" stroke="#d3ae7d" stroke-width="1.06"/>
+      <path d="M-14-6C-8-2-3 0 1 5M0-6l3 11m9-12C9-2 7 0 4 4m14-11-7 6" stroke="#d3ae7d" stroke-width=".7"/>
+    </g>
+    <g id="bud">
+      <path d="M-5-5c-3-8-5-20-1-26 3-4 6 0 8-1 3-2 7-1 8 3 2 7-2 17-8 24Z" fill="#bc7d79" fill-opacity=".26" stroke="#e3ae9f" stroke-width="1.08"/>
+      <path d="M-6-4c-4-4-6-9-6-13 5 5 8 9 11 13 3-4 9-9 11-14C11-10 5-2 0 1-3 0-5-2-6-4Z" fill="#a57b57" fill-opacity=".32" stroke="#d3ae7d" stroke-width=".92"/>
+      <path d="M-1-9c-2-5-4-12-3-18m6 18c3-7 4-14 4-19" stroke="#d49b8f" stroke-width=".64"/>
+    </g>
+    <g id="frond" stroke="#d3ae7d">
+      <path d="M0 0c-15-23-23-52-16-85" stroke-width="1.25"/>
+      <path d="M-5-8c-13-7-23-14-28-25 11 5 20 13 28 25Zm-6-13c-15-12-24-24-25-37 11 11 19 24 25 37Zm-4-13c-11-14-17-31-15-43 8 12 13 28 15 43Zm-3-16c-6-15-7-32-3-46 6 14 5 31 3 46Zm0-13c-1-13 3-25 9-34 1 12-4 24-9 34Zm1 15c4-17 11-30 20-40-1 14-10 29-20 40Zm3 14c6-18 16-33 28-40-4 15-16 30-28 40Zm5 15C0-35 9-44 21-50 17-37 4-25-9-19Z" fill="#c7a576" fill-opacity=".19" stroke-width=".8"/>
+    </g>
+    <g id="vine">
+      <g stroke="#d3ae7d">
+        <path d="M86 0C112 56 153 85 152 131 151 182 81 207 72 256 64 301 104 330 118 364 140 419 60 444 86 500" stroke-width="1.5"/>
+        <path d="M121 183c37-42 67-73 109-81M104 205c-34-4-57-17-74-42M72 256c-9-27-23-39-45-49M90 321c28-34 63-68 113-62M107 340c-32 8-59 31-74 60M110 422c37-26 69-26 107-14M138 90c17-17 23-39 17-58" stroke-width="1.11"/>
+        <path d="M84 286c-12-1-23-8-29-19m44 56c13-8 27-8 36-4m-13 71c-11-8-23-13-33-12m46-206c15-4 27-2 39 5m-88 61c16 2 32-3 45-12m-2-167c-14-2-25-8-34-20m-7 429c13-5 26-6 39-2m-30-10c-11-7-17-13-21-24" stroke-width=".83" opacity=".85"/>
+      </g>
+      <use href="#frond" transform="translate(136 79) rotate(-52) scale(.8)" opacity=".82"/>
+      <use href="#frond" transform="translate(110 199) rotate(68) scale(.82)"/>
+      <use href="#frond" transform="translate(76 247) rotate(-78) scale(.64)"/>
+      <use href="#frond" transform="translate(74 276) rotate(108) scale(.83)"/>
+      <use href="#frond" transform="translate(94 328) rotate(-58) scale(.94)"/>
+      <use href="#frond" transform="translate(118 365) rotate(61) scale(.66)"/>
+      <use href="#frond" transform="translate(108 426) rotate(-65) scale(.73)"/>
+      <use href="#frond" transform="translate(82 474) rotate(128) scale(.86)" opacity=".84"/>
+      <use href="#bloom" transform="translate(227 101) rotate(24) scale(1.02 .96)"/>
+      <use href="#profile" transform="translate(28 159) rotate(-31) scale(.81)"/>
+      <use href="#profile" transform="translate(204 256) rotate(26) scale(.74 .87)"/>
+      <use href="#bloom" transform="translate(216 408) rotate(-12) scale(.62 .57)"/>
+      <use href="#bud" transform="translate(153 33) rotate(-22) scale(.74)"/>
+      <use href="#bud" transform="translate(27 208) rotate(-72) scale(.54)"/>
+      <use href="#bud" transform="translate(33 400) rotate(216) scale(.82)"/>
+    </g>
+  </defs>
+  <use href="#vine" transform="translate(-500)"/>
+  <use href="#vine" transform="translate(0 -500)"/>
+  <use href="#vine"/>
+  <use href="#vine" transform="translate(500)"/>
+  <use href="#vine" transform="translate(0 500)"/>
+  <use href="#vine" transform="translate(250 250)"/>
+  <use href="#vine" transform="translate(-250 250)"/>
+  <use href="#vine" transform="translate(250 -250)"/>
+  <use href="#vine" transform="translate(-250 -250)"/>
+  <use href="#vine" transform="translate(750 250)"/>
+  <use href="#vine" transform="translate(750 -250)"/>
+</svg>

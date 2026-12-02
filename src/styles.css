@@ -193,14 +193,61 @@ p { overflow-wrap: anywhere; }
   76%, 100% { opacity: 1; transform: translateY(-59%) rotate(-2deg); }
 }
 
-.invitation { background: var(--color-burgundy); color: var(--color-ivory); text-align: center; position: relative; isolation: isolate; overflow: clip; }
-.invitation-inner { max-width: var(--reading-width); margin-inline: auto; }
-.invitation h1 { font-size: clamp(2.85rem, 7vw, 6rem); letter-spacing: -.035em; }
+.invitation {
+  position: relative;
+  isolation: isolate;
+  background: linear-gradient(125deg, #552027, var(--color-burgundy) 65%, #48141e);
+  color: var(--color-ivory);
+  text-align: center;
+}
+
+.invitation::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: url('./assets/cosmos-jacquard.svg') center / clamp(16rem, 34vw, 29rem) repeat;
+  opacity: .46;
+  pointer-events: none;
+}
+
+.invitation-copy {
+  position: relative;
+  max-width: 46rem;
+  margin-inline: auto;
+  padding: clamp(2.35rem, 5vw, 3.8rem) clamp(1.3rem, 4.5vw, 3.5rem);
+  border: 1px solid var(--color-ivory);
+  border-radius: .45rem;
+  background: var(--color-burgundy);
+  box-shadow: 0 0 0 .25rem var(--color-burgundy), 0 0 0 calc(.25rem + 1px) rgb(224 192 137 / .62);
+}
+
+.invitation-copy::before {
+  content: '';
+  position: absolute;
+  inset: .42rem;
+  border: 2px dashed #dfc79c;
+  border-radius: .22rem;
+  pointer-events: none;
+}
+
+.invitation-corners { position: absolute; inset: .85rem; pointer-events: none; }
+.invitation-corners > span {
+  position: absolute;
+  width: clamp(1.125rem, 3vw, 2rem);
+  aspect-ratio: 1;
+  background: url('./assets/invitation-corner-stitch.svg') center / contain no-repeat;
+}
+.invitation-corners > :nth-child(1) { top: 0; left: 0; }
+.invitation-corners > :nth-child(2) { top: 0; right: 0; transform: rotate(90deg); }
+.invitation-corners > :nth-child(3) { right: 0; bottom: 0; transform: rotate(180deg); }
+.invitation-corners > :nth-child(4) { bottom: 0; left: 0; transform: rotate(270deg); }
+
+.invitation-copy h1 { font-size: clamp(2rem, 7vw, 5.4rem); letter-spacing: -.035em; }
+.invitation-copy p { margin: clamp(1rem, 2.5vw, 1.6rem) auto 0; max-width: 34rem; font-size: clamp(1rem, 2vw, 1.125rem); }
+.invitation-copy .configuration-note { color: #f0cdd3; font-size: .9375rem; }
+.invitation-copy time { font-weight: 600; white-space: nowrap; }
 .rsvp h2 { color: inherit; }
-.invitation p { margin: 1.6rem auto 0; max-width: 34rem; font-size: clamp(1rem, 2vw, 1.125rem); }
-.invitation .configuration-note { color: #f0cdd3; font-size: .9375rem; }
-.invitation p time { font-weight: 600; white-space: nowrap; }
-.invitation-leaves { position: absolute; z-index: -1; left: max(-8rem, calc((100% - 87rem) / 2)); bottom: -29%; width: min(33vw, 22rem); height: 112%; min-width: 10rem; transform: rotate(23deg); color: var(--color-gold); opacity: .36; }
 .wedding-calendar {
   width: min(100%, 34rem);
   margin: clamp(2rem, 5vw, 3.25rem) auto 0;
