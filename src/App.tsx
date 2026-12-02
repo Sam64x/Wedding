@@ -332,13 +332,13 @@ export function App() {
             <h3>Анкета</h3>
             <p>Просим подтвердить ваше присутствие до 29 апреля 2027 года. Для этого <SectionLink section="rsvp">заполните анкету</SectionLink>.</p>
           </article>
+          <article className="detail-card detail-card--little-guests" id="little-guests" aria-labelledby="little-guests-title" tabIndex={-1}>
+            <h3 id="little-guests-title">Маленькие гости</h3>
+            <p>Мы будем рады видеть на свадьбе и маленьких гостей. Если вы придёте с детьми, пожалуйста, укажите их имена в <SectionLink section="rsvp">анкете</SectionLink>. Так мы сможем всё подготовить к их приходу.</p>
+          </article>
         </div>
         {wedding.wishes && <p>{wedding.wishes}</p>}
         {wedding.contacts.length > 0 && <address>{wedding.contacts.map((contact) => <a key={`${contact.label}-${contact.href}`} href={contact.href}>{contact.label} · {contact.value}</a>)}</address>}
-      </section>
-      <section className="little-guests section" id="little-guests" aria-labelledby="little-guests-title" tabIndex={-1}>
-        <h2 id="little-guests-title">Маленькие гости</h2>
-        <p>Мы будем рады видеть на свадьбе и маленьких гостей. Если вы придёте с детьми, пожалуйста, укажите их имена в <SectionLink section="rsvp">анкете</SectionLink>. Так мы сможем всё подготовить к их приходу.</p>
       </section>
       {eventDate && <Countdown date={eventDate} />}
       <section className="farewell section" id="farewell" aria-labelledby="farewell-title" tabIndex={-1}>

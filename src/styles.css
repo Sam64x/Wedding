@@ -434,7 +434,7 @@ p { overflow-wrap: anywhere; }
 .details { background: var(--color-beige); border-block: 1px solid #d8c6a9; }
 .detail-cards {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17.75rem), 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: clamp(1rem, 2.25vw, 1.65rem);
   max-width: var(--page-max-width);
   margin: clamp(1.75rem, 5vw, 3.5rem) auto 0;
@@ -465,18 +465,14 @@ p { overflow-wrap: anywhere; }
   pointer-events: none;
 }
 .detail-card--atmosphere { --detail-flower: url('./assets/cosmos-profile.svg'); }
-.detail-card--flowers { --detail-flower: url('./assets/cosmos-bloom.svg'); }
+.detail-card--flowers, .detail-card--little-guests { --detail-flower: url('./assets/cosmos-bloom.svg'); }
 .detail-card--rsvp { --detail-flower: url('./assets/cosmos-sprig.svg'); }
 .detail-card h3 { margin-bottom: .85rem; color: #fff3ef; font: 400 clamp(2.2rem, 4vw, 3rem)/1.1 'Marck Script', var(--font-script); }
 .detail-card p { max-width: 32ch; font-size: clamp(.975rem, 1.35vw, 1.0625rem); line-height: 1.65; }
 .detail-card a { color: #fff3ef; font-weight: 600; }
 .detail-card a:hover { color: #ffd2dc; }
 
-.little-guests, .farewell { text-align: center; }
-.little-guests { background: var(--paper); }
-.little-guests p { max-width: 34rem; margin: 1.5rem auto 0; font-size: clamp(1rem, 2vw, 1.125rem); }
-.little-guests a { font-weight: 600; color: var(--color-burgundy); }
-.farewell { background: var(--color-beige); }
+.farewell { text-align: center; background: var(--color-beige); }
 .farewell h2 { max-width: 16ch; margin-inline: auto; }
 .farewell-signature { margin-top: 1.25rem; color: var(--color-burgundy); font: italic 500 clamp(1.7rem, 4vw, 2.8rem)/1.4 var(--font-script); }
 .signature-heart { display: inline-block; width: 1.55em; height: auto; vertical-align: middle; margin-block: -.25em; margin-inline-start: -.2em; }
@@ -570,7 +566,7 @@ p { overflow-wrap: anywhere; }
   .choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-@media (max-width: 64rem) {
+@media (width < 40rem) {
   .detail-cards { grid-template-columns: minmax(0, 1fr); max-width: 31rem; }
 }
 
