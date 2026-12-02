@@ -279,14 +279,47 @@ p { overflow-wrap: anywhere; }
 .photo-placeholder { display: grid; place-items: center; min-height: 12rem; padding: 1.5rem; text-align: center; background: var(--paper); color: var(--muted); border: 1px solid var(--border); }
 
 .venue { background: var(--color-beige); }
-.venue-inner { max-width: var(--page-max-width); margin-inline: auto; display: grid; gap: 1.8rem; }
-.venue h2 { max-width: 9ch; }
+.venue-inner {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  gap: clamp(1.2rem, 3vw, 2rem);
+  max-width: var(--page-max-width);
+  margin-inline: auto;
+  padding: clamp(1.15rem, 4vw, 3.5rem);
+  border: 3px double var(--color-gold);
+  background: var(--paper) var(--color-surface);
+}
+.venue-inner::before, .venue-inner::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  width: clamp(7rem, 19vw, 14rem);
+  aspect-ratio: 2 / 3;
+  background: var(--color-forest);
+  opacity: .14;
+  pointer-events: none;
+}
+.venue-inner::before { top: -2rem; left: -1.5rem; transform: rotate(-24deg); mask: url('./assets/cosmos-sprig.svg') center / contain no-repeat; }
+.venue-inner::after { bottom: -3rem; right: -2rem; transform: rotate(22deg); mask: url('./assets/cosmos-bloom.svg') center / contain no-repeat; }
+.venue h2 { max-width: 10ch; }
 .venue .divider { margin-top: 1.25rem; }
 .venue-info { display: grid; gap: .85rem; max-width: 31rem; }
 .venue-address { font-weight: 600; }
 .venue-info .button { justify-self: start; margin-top: .25rem; }
-.venue-photos { margin: 0; }
+.venue-photos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(.25rem, .75vw, .65rem);
+  padding: clamp(.3rem, .7vw, .6rem);
+  border: 1px solid var(--color-gold);
+  background: var(--color-surface);
+}
+.venue-photos img { width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
+.venue-photos img:first-child { grid-column: 1 / -1; }
 .venue-photo-credit { justify-self: end; margin-top: -.5rem; color: var(--muted); font-size: .875rem; }
+
 .schedule { background: var(--color-beige); }
 .schedule-scroll {
   position: relative;
@@ -545,6 +578,8 @@ p { overflow-wrap: anywhere; }
 @media (min-width: 48rem) {
   .venue-inner { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; column-gap: 3.3rem; }
   .venue-photos, .venue-photo-credit { grid-column: 1 / -1; }
+  .venue-photos { grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr)); }
+  .venue-photos img:first-child { grid-column: 1; grid-row: 1 / span 2; height: 100%; min-height: 0; aspect-ratio: auto; }
 }
 
 @media (max-height: 32rem) {

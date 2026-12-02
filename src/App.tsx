@@ -16,7 +16,13 @@ const shortDate = new Intl.DateTimeFormat('ru-RU', {
   day: '2-digit', month: '2-digit', year: 'numeric', timeZone: wedding.timeZone,
 })
 const couplePhotos = [wedding.photos.coupleHero, ...wedding.photos.coupleStory].filter((photo): photo is Photo => Boolean(photo))
-const venuePhotos = [wedding.photos.venueInterior, wedding.photos.venueExterior, wedding.photos.venueCeremony].filter((photo): photo is Photo => Boolean(photo))
+const venuePhotos: Photo[] = [
+  { file: 'crystal-garden-panorama.webp', width: 1680, height: 1120, alt: 'Панорамный зал Crystal Garden со стеклянной крышей и видом на воду' },
+  { file: 'crystal-garden-facade.webp', width: 800, height: 533, alt: 'Стеклянный фасад и белая пергола в саду' },
+  { file: 'crystal-garden-staircase.jpeg', width: 547, height: 365, alt: 'Парадная лестница зала с цветочными гирляндами' },
+  { file: 'crystal-garden-shore.webp', width: 500, height: 333, alt: 'Вид с берега на павильон и площадку у воды' },
+  { file: 'crystal-garden-terrace.webp', width: 1152, height: 768, alt: 'Терраса у воды с белой беседкой в цветах' },
+]
 const showStory = Boolean(wedding.story || couplePhotos.length || import.meta.env.DEV)
 const navigation = [
   { section: 'invitation', label: 'Приглашение' },
@@ -277,8 +283,12 @@ export function App() {
             {wedding.venue.parkingInstructions && <p>{wedding.venue.parkingInstructions}</p>}
             <a className="button button-outline" href={wedding.venue.mapUrl} rel="noreferrer" target="_blank">Открыть карту</a>
           </div>
-          {venuePhotos.length ? <Gallery photos={venuePhotos} className="venue-photos" /> : import.meta.env.DEV && <p className="photo-placeholder venue-photos">Здесь появятся согласованные фотографии площадки.</p>}
-          {venuePhotos.length > 0 && <a className="venue-photo-credit" href={wedding.venue.website} rel="noreferrer" target="_blank">Фото Crystal Garden</a>}
+          <div className="venue-photos">
+            {venuePhotos.map(({ file, width, height, alt }) => (
+              <img key={file} src={photoUrl(file)} alt={alt} width={width} height={height} loading="lazy" decoding="async" />
+            ))}
+          </div>
+          <a className="venue-photo-credit" href={wedding.venue.website} rel="noreferrer" target="_blank">Фото Crystal Garden</a>
         </div>
       </section>
       {guestProgram.length > 0 && <section className="schedule section" id="schedule" aria-labelledby="schedule-title" tabIndex={-1}>
