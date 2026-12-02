@@ -264,16 +264,10 @@ export function App() {
         </div>
         {eventDate && <WeddingCalendar date={eventDate} />}
       </section>
-      {showStory && <section className="story section" id="story" aria-labelledby="story-title" tabIndex={-1}>
-        <h2 id="story-title">Наша история</h2>
-        {wedding.story && <p>{wedding.story}</p>}
-        {couplePhotos.length ? <Gallery photos={couplePhotos} /> : import.meta.env.DEV && !wedding.story && <p className="photo-placeholder">Здесь появятся фотографии и история пары.</p>}
-      </section>}
       <section className="venue section" id="venue" aria-labelledby="venue-title" tabIndex={-1}>
         <div className="venue-inner">
           <div className="venue-heading">
             <h2 id="venue-title">Место нашей встречи</h2>
-            <span className="divider" aria-hidden="true" />
           </div>
           <div className="venue-info">
             <h3>{wedding.venue.name}</h3>
@@ -288,7 +282,6 @@ export function App() {
               <img key={file} src={photoUrl(file)} alt={alt} width={width} height={height} loading="lazy" decoding="async" />
             ))}
           </div>
-          <a className="venue-photo-credit" href={wedding.venue.website} rel="noreferrer" target="_blank">Фото Crystal Garden</a>
         </div>
       </section>
       {guestProgram.length > 0 && <section className="schedule section" id="schedule" aria-labelledby="schedule-title" tabIndex={-1}>

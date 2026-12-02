@@ -196,7 +196,7 @@ p { overflow-wrap: anywhere; }
 .invitation {
   position: relative;
   isolation: isolate;
-  background: linear-gradient(125deg, #552027, var(--color-burgundy) 65%, #48141e);
+  background: linear-gradient(125deg, #552027, #9c2043 65%, #48141e);
   color: var(--color-ivory);
   text-align: center;
 }
@@ -218,7 +218,7 @@ p { overflow-wrap: anywhere; }
   padding: clamp(2.35rem, 5vw, 3.8rem) clamp(1.3rem, 4.5vw, 3.5rem);
   border: 1px solid var(--color-ivory);
   border-radius: .45rem;
-  background: var(--color-burgundy);
+    background: #771430;
   box-shadow: 0 0 0 .25rem var(--color-burgundy), 0 0 0 calc(.25rem + 1px) rgb(224 192 137 / .62);
 }
 
@@ -486,7 +486,7 @@ p { overflow-wrap: anywhere; }
   isolation: isolate;
   overflow: clip;
   color: var(--color-ivory);
-  background: linear-gradient(125deg, #552027, var(--color-burgundy) 65%, #48141e);
+  background: linear-gradient(125deg, #552027, #7e0d2d 65%, #48141e);
 }
 .rsvp::before, .rsvp::after {
   content: '';

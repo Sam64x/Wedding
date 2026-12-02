@@ -40,7 +40,7 @@ export function Rsvp() {
   return (
     <section className="rsvp section" id="rsvp" aria-labelledby="rsvp-title" tabIndex={-1}>
       <div className="rsvp-inner">
-        <h2 id="rsvp-title">Ответ на приглашение</h2>
+        <h2 id="invintation-title">Ответ на приглашение</h2>
         {enabled || import.meta.env.DEV
           ? <RsvpForm enabled={enabled} note={note} />
           : <p className="rsvp-paper rsvp-message">{note}</p>}
