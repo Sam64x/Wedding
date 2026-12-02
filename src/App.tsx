@@ -285,17 +285,18 @@ export function App() {
         </div>
       </section>
       {guestProgram.length > 0 && <section className="schedule section" id="schedule" aria-labelledby="schedule-title" tabIndex={-1}>
-        <div className="schedule-scroll">
-          <div className="scroll-paper">
-            <h2 id="schedule-title">Программа дня</h2>
-            <ol className="timeline">
-              {guestProgram.map(({ time, title }) => <li key={time}>
+        <div className="schedule-sheet">
+          <h2 id="schedule-title">Программа дня</h2>
+          <ol className="timeline">
+            {guestProgram.map(({ time, title, description }) => <li key={time}>
+              <div className="route-stop">
                 <time dateTime={time}>{time}</time>
                 <h3>{title}</h3>
-              </li>)}
-            </ol>
-            <p className="schedule-note">Время отдельных событий может немного меняться.</p>
-          </div>
+                <p>{description}</p>
+              </div>
+            </li>)}
+          </ol>
+          <p className="schedule-note">Время отдельных событий может немного меняться.</p>
         </div>
       </section>}
       <section className="dress-code section" id="dress-code" aria-labelledby="dress-title" tabIndex={-1}>
