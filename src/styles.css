@@ -266,13 +266,78 @@ p { overflow-wrap: anywhere; }
 .wedding-calendar td time { position: relative; z-index: 1; }
 .calendar-note { display: block; margin-top: clamp(.95rem, 3vw, 1.3rem); color: var(--color-wine); font: 400 clamp(1.45rem, 4vw, 2.4rem)/1.2 var(--font-script); }
 .countdown-section, .story, .schedule, .dress-code, .details { text-align: center; }
-.countdown-section { background: var(--paper); }
-.countdown-section h2 { font-size: clamp(2.45rem, 7vw, 5.2rem); }
-.countdown { width: min(100%, 44rem); margin: 2.5rem auto 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.countdown div { display: flex; flex-direction: column-reverse; gap: .35rem; align-items: center; border-inline-start: 1px solid var(--border); }
-.countdown div:first-child { border: 0; }
-.countdown dt { font-size: clamp(.75rem, 2vw, 1rem); }
-.countdown dd { color: var(--color-burgundy); font: 500 clamp(2.3rem, 7vw, 5.5rem)/.95 var(--font-display); font-variant-numeric: tabular-nums; }
+.countdown-section {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  background: var(--paper) #f7eedf;
+  border-block: 1px solid #d5bd98;
+}
+.countdown-section::before, .countdown-section::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  bottom: -1.5rem;
+  width: clamp(7rem, 19vw, 19rem);
+  aspect-ratio: 210 / 310;
+  background: #ad826b;
+  opacity: .25;
+  pointer-events: none;
+  mask: url('./assets/cosmos-sprig.svg') center / contain no-repeat;
+}
+.countdown-section::before { left: -3%; transform: rotate(17deg); }
+.countdown-section::after { right: -3%; transform: scaleX(-1) rotate(17deg); }
+.countdown-section h2 {
+  font-size: clamp(2.45rem, 7vw, 5.2rem);
+  text-wrap: balance;
+}
+.countdown-section h2::after {
+  content: '';
+  display: block;
+  width: 7rem;
+  height: 1rem;
+  margin: 1rem auto 0;
+  background: #9e7547;
+  mask: url('./assets/divider.svg') center / contain no-repeat;
+}
+.countdown {
+  width: min(100%, 41rem);
+  margin: clamp(1.5rem, 4vw, 2.5rem) auto 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(.65rem, 2vw, 1.4rem);
+}
+.countdown div {
+  position: relative;
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: center;
+  align-items: center;
+  gap: .45rem;
+  min-height: clamp(9rem, 17vw, 12rem);
+  padding: 1.8rem .35rem 1.2rem;
+  color: var(--color-ivory);
+  background: var(--color-burgundy);
+  border: 1px solid #a87d51;
+  border-radius: 50% 50% .4rem .4rem / 38% 38% .4rem .4rem;
+}
+.countdown div::before {
+  content: '';
+  position: absolute;
+  inset: .32rem;
+  border: 1px dashed #d9bc91;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.countdown dt { font-size: clamp(.75rem, 1.6vw, .95rem); letter-spacing: .06em; }
+.countdown dd {
+  font: 500 clamp(2.65rem, 6vw, 4.65rem)/1 var(--font-display);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+@media (max-width: 35rem) {
+  .countdown { max-width: 21rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .countdown div { min-height: 8rem; }
+}
 .story > p, .dress-code > p, .details > p { max-width: var(--reading-width); margin: 1.3rem auto 0; white-space: pre-line; }
 .gallery { max-width: var(--page-max-width); margin: 2rem auto 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); }
 .gallery figure { min-width: 0; }
