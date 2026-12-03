@@ -33,9 +33,9 @@ function doPost(event) {
     const allowChildren = properties.ALLOW_CHILDREN === 'true';
     const answer = readAnswer_(event, allowChildren);
     saveAnswer_(properties.SPREADSHEET_ID, deadline, answer, allowChildren);
-    return resultPage_(true, answer.personal
+    return resultPage_(true, (answer.status === 'yes' ? 'Мы с нетерпением ждём нашей встречи и уже готовим для вас места за праздничным столом. ' : answer.status === 'no' ? 'Спасибо, что сообщили. Будем рады увидеться с вами в другой день! ' : '') + (answer.personal
       ? 'Чтобы изменить ответ, снова откройте исходную персональную ссылку.'
-      : 'Ваш ответ передан организаторам. Если планы изменятся, свяжитесь с ними.', siteUrl);
+      : 'Ваш ответ передан организаторам. Если планы изменятся, свяжитесь с ними.'), siteUrl);
   } catch (error) {
     return resultPage_(false, error instanceof RsvpError ? error.message : RSVP_ERRORS.server, siteUrl);
   }
@@ -109,6 +109,7 @@ function readCompanions_(fields, allowChildren, respondent, personal) {
   if (personal && readField_(fields, 'party') !== (names.length ? 'with' : 'solo')) {
     throw new RsvpError(RSVP_ERRORS.invalid);
   }
+  if (names.length > 4) throw new RsvpError(RSVP_ERRORS.limit);
   const used = new Set([respondent.toLocaleLowerCase('ru-RU')]);
   return names.map((value, index) => {
     const name = readName_(value);
@@ -192,11 +193,14 @@ function resultPage_(ok, message, siteUrl) {
     escapeHtml_(siteUrl) + '">Вернуться к приглашению</a>' : '';
   return HtmlService.createHtmlOutput(`<!doctype html><html lang="ru"><head><meta charset="utf-8"><style>
     *{box-sizing:border-box}html{color-scheme:light}body{margin:0;min-height:100vh;min-height:100svh;display:grid;place-items:center;
-    padding:1.25rem;background:#263C30;color:#501D2D;font:1rem/1.6 system-ui,sans-serif}
-    main{max-width:38rem;width:100%;padding:clamp(1.5rem,5vw,3rem);background:#F8F3EB;border:1px solid #B59865;text-align:center}
+    padding:1.25rem;background:#650e28;color:#501D2D;font:1rem/1.6 system-ui,sans-serif}
+    main{max-width:38rem;width:100%;padding:clamp(1.5rem,5vw,3rem);background:#F7F0E2;border:1px solid #BBA37D;text-align:center}
     h1{margin:0 0 1rem;font:normal clamp(2rem,7vw,3.75rem)/1.04 Georgia,serif}p{margin:0;color:#2B2425}
     a{display:inline-flex;min-height:44px;align-items:center;margin-top:1.4rem;padding:.65rem 1rem;background:#501D2D;color:#F8F3EB;text-decoration:none}
-    a:focus-visible{outline:2px solid #501D2D;outline-offset:3px}</style></head>
-    <body><main><h1>${title}</h1><p>${escapeHtml_(message)}</p>${link}</main></body></html>`)
+    a:focus-visible{outline:2px solid #501D2D;outline-offset:3px}.sealed{position:relative;padding-top:5rem;background:linear-gradient(154deg,transparent 49%,#bba37d 50%,transparent 51%) left top/50% 3rem no-repeat,linear-gradient(206deg,transparent 49%,#bba37d 50%,transparent 51%) right top/50% 3rem no-repeat,#f7f0e2}
+.sealed::before{content:'С · С';position:absolute;top:1.55rem;left:calc(50% - 1.5rem);width:3rem;line-height:3rem;border-radius:50%;background:#650e28;color:#f7f0e2;box-shadow:inset 0 0 0 3px #83324b;font-family:Georgia,serif}
+@media(prefers-reduced-motion:no-preference){.sealed::before{animation:stamp .65s both}@keyframes stamp{from{opacity:0;transform:scale(1.35) rotate(-12deg)}to{opacity:1;transform:scale(1)}}}
+</style></head>
+    <body><main class="${ok ? 'sealed' : ''}"><h1>${title}</h1><p>${escapeHtml_(message)}</p>${link}</main></body></html>`)
     .setTitle(title).addMetaTag('viewport', 'width=device-width, initial-scale=1');
 }

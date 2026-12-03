@@ -3,10 +3,13 @@ import type { FormEvent } from 'react'
 import { rsvpDeadline, rsvpEndpoint, wedding } from './config/wedding'
 import { commentLimit, nameLimit, validateNames } from './rsvp-validation'
 import type { Category, Companion, Status } from './rsvp-validation'
+import floralHeader from './assets/rsvp-floral-header.svg'
+import flowerIcon from './assets/rsvp-flower.svg'
+import heartIcon from './assets/rsvp-heart.svg'
 
 const statuses: { value: Status; label: string }[] = [
   { value: 'yes', label: 'С радостью приду' },
-  { value: 'no', label: 'К сожалению не получится' },
+  { value: 'no', label: 'К сожалению, не смогу' },
 ]
 
 export function Rsvp() {
@@ -40,11 +43,23 @@ export function Rsvp() {
   return (
     <section className="rsvp section" id="rsvp" aria-labelledby="rsvp-title" tabIndex={-1}>
       <div className="rsvp-inner">
-        <span className="stitched-corners" aria-hidden="true"><span /><span /><span /><span /></span>
-        <h2 id="rsvp-title">Ответ на приглашение</h2>
+        <header className="letter-head">
+          <div className="letter-crest" aria-hidden="true">
+            <img src={floralHeader} alt="" width={320} height={66} />
+            <span className="letter-monogram">С &amp; С</span>
+          </div>
+          <h2 id="rsvp-title">Ваш ответ</h2>
+          <p>Будем счастливы разделить с вами этот особенный день</p>
+        </header>
         {enabled || import.meta.env.DEV
           ? <RsvpForm enabled={enabled} note={note} />
-          : <p className="rsvp-paper rsvp-message">{note}</p>}
+          : <p className="rsvp-message">{note}</p>}
+        <p className="letter-signature">
+          С любовью, Сёма и Софа
+          <svg aria-hidden="true" viewBox="0 0 52 13" fill="none">
+            <path d="M1 12Q26 4 51 12M19 10Q13 2 6 7M33 10Q39 2 46 7" stroke="currentColor" />
+          </svg>
+        </p>
       </div>
     </section>
   )
@@ -53,10 +68,18 @@ export function Rsvp() {
 function RsvpForm({ enabled, note }: { enabled: boolean; note: string }) {
   const [status, setStatus] = useState<Status | ''>('')
   const [respondent, setRespondent] = useState('')
-  const [companions, setCompanions] = useState<(Companion & { id: number })[]>([])
+  const params = new URLSearchParams(location.search)
+  const invite = params.get('invite')
+  const seats = params.get('seats') ?? ''
+  const limit = invite && /^[0-4]$/.test(seats) ? Number(seats) : 4
+  const [count, setCount] = useState(0)
+  const previousCount = useRef(0)
+  const [comment, setComment] = useState('')
+  const [companions, setCompanions] = useState(() => Array.from({ length: limit }, (_, index) => ({
+    id: index + 1, name: '', category: '' as Category,
+  })))
   const [errors, setErrors] = useState<string[]>([])
   const [submitError, setSubmitError] = useState('')
-  const nextId = useRef(1)
   const requestId = useRef<HTMLInputElement>(null)
   const showCompanions = status === 'yes'
 
@@ -65,18 +88,9 @@ function RsvpForm({ enabled, note }: { enabled: boolean; note: string }) {
     setSubmitError('')
   }
 
-  function addCompanion() {
-    const id = nextId.current++
-    setCompanions((current) => [...current, { id, name: '', category: '' }])
-    resetRequestId()
-    requestAnimationFrame(() => document.getElementById(`companion-${id}`)?.focus())
-  }
-
   function selectStatus(value: Status) {
     setStatus(value)
-    if (value !== 'yes') {
-      setCompanions([])
-    }
+
     setErrors([])
   }
 
@@ -85,16 +99,9 @@ function RsvpForm({ enabled, note }: { enabled: boolean; note: string }) {
     setErrors([])
   }
 
-  function removeCompanion(id: number) {
-    setCompanions((current) => current.filter((item) => item.id !== id))
-    setErrors([])
-    resetRequestId()
-    requestAnimationFrame(() => document.getElementById('add-companion')?.focus())
-  }
-
   function submit(event: FormEvent<HTMLFormElement>) {
     setSubmitError('')
-    const activeCompanions = showCompanions ? companions : []
+    const activeCompanions = showCompanions ? companions.slice(0, count) : []
     const problems = validateNames(respondent, activeCompanions)
     const firstError = problems.findIndex(Boolean)
     if (!enabled || !rsvpDeadline || Date.now() > rsvpDeadline.getTime() || !requestId.current) {
@@ -111,35 +118,45 @@ function RsvpForm({ enabled, note }: { enabled: boolean; note: string }) {
   }
 
   return (
-    <form className="rsvp-paper rsvp-form" action={enabled ? rsvpEndpoint ?? undefined : undefined}
+    <form className="rsvp-form" action={enabled ? rsvpEndpoint ?? undefined : undefined}
       method="post" encType="application/x-www-form-urlencoded" onChange={resetRequestId} onSubmit={submit}>
+      {invite && <input type="hidden" name="invite" value={invite} />}
+      <input type="hidden" name="party" value={count ? 'with' : 'solo'} />
       {note && <p className="form-notice">{note}</p>}
       <input type="hidden" name="requestId" ref={requestId} />
       <div className="field">
-        <label htmlFor="respondent">Ваше имя и фамилия</label>
-        <input id="respondent" type="text" name="respondentName" autoComplete="name" required
+        <label htmlFor="respondent">Имя и фамилия</label>
+        <input id="respondent" type="text" name="respondentName" autoComplete="name" placeholder="Как к вам обращаться?" required
           minLength={2} maxLength={nameLimit} value={respondent} aria-invalid={Boolean(errors[0])}
           aria-describedby={errors[0] ? 'respondent-error' : undefined}
           onChange={(event) => { setRespondent(event.target.value); setErrors([]) }} />
         {errors[0] && <span className="field-error" id="respondent-error">{errors[0]}</span>}
       </div>
       <fieldset>
-        <legend>Вы сможете прийти?</legend>
+        <legend>Сможете ли вы разделить с нами этот день?</legend>
         <div className="choices">
           {statuses.map(({ value, label }) => <label className="choice" key={value}>
-            <input type="radio" name="status" value={value} checked={status === value} onChange={() => selectStatus(value)} required />
+            <img src={value === 'yes' ? flowerIcon : heartIcon} alt="" width={40} height={40} />
             {label}
+            <input type="radio" name="status" value={value} checked={status === value} onChange={() => selectStatus(value)} required />
           </label>)}
         </div>
       </fieldset>
-      {showCompanions && <div className="companion-list">
+      <div className="guest-reveal" data-open={showCompanions} inert={!showCompanions}>
+        <div><fieldset disabled={!showCompanions} className="guest-section">
+          <legend>Кто ещё разделит с нами этот день?</legend>
+          <div className="guest-count">{Array.from({ length: limit + 1 }).map((_, n) =>
+            <label key={n}><input type="radio" name="guestCount" checked={count === n}
+              onChange={() => { previousCount.current = count; setCount(n); setErrors([]) }} value={n} /><span>{n ? '+' + n : '0'}</span></label>
+          )}</div>
+          <p aria-live="polite">Вместе с вами — {count + 1} {['гость', 'гостя', 'гостя', 'гостя', 'гостей'][count]}</p>
         {companions.map((companion, index) => {
           const field = `companion-${companion.id}`
           const error = errors[index + 1]
-          return <div key={companion.id} className="companion">
+          return <div key={companion.id} className="guest-reveal" data-open={index < count} style={{ transitionDelay: index < count ? Math.max(0, index - previousCount.current) * 60 + 'ms' : '0ms' }} inert={index >= count}><div><fieldset disabled={index >= count} className="place-card">
             <div className="field">
-              <label htmlFor={field}>Имя и фамилия сопровождающего {index + 1}</label>
-              <input id={field} type="text" name="companionName" minLength={2} maxLength={nameLimit} required
+              <label htmlFor={field}>Гость №{index + 2} · Сопровождающий</label>
+              <input id={field} placeholder="Имя и фамилия" type="text" name="companionName" minLength={2} maxLength={nameLimit} required
                 value={companion.name} aria-invalid={Boolean(error)} aria-describedby={error ? `${field}-error` : undefined}
                 onChange={(event) => updateCompanion(companion.id, { name: event.target.value })} />
               {error && <span className="field-error" id={`${field}-error`}>{error}</span>}
@@ -151,19 +168,24 @@ function RsvpForm({ enabled, note }: { enabled: boolean; note: string }) {
                 <option value="">Не указана</option><option value="adult">Взрослый</option><option value="child">Ребёнок</option>
               </select>
             </div>}
-            <button type="button" className="text-button" aria-label={`Удалить сопровождающего ${index + 1}`} onClick={() => removeCompanion(companion.id)}>Удалить</button>
-          </div>
+          </fieldset></div></div>
         })}
-        <button id="add-companion" type="button" className="button button-outline" onClick={addCompanion}>Добавить гостя</button>
-      </div>}
-      <div className="field">
-        <label htmlFor="comment">Комментарий <span>(необязательно)</span></label>
-        <textarea id="comment" name="comment" rows={3} maxLength={commentLimit} aria-describedby="comment-limit" />
-        <small id="comment-limit">До {commentLimit} символов.</small>
+          <p className="seat-summary">Для вас {count + 1} {['место', 'места', 'места', 'места', 'мест'][count]} за праздничным столом</p>
+        </fieldset></div>
       </div>
-      <p className="privacy">Мы используем ответы для составления списка гостей.</p>
+      <div className="field">
+        <label htmlFor="comment">Несколько слов для нас <span>(по желанию)</span></label>
+        <textarea id="comment" name="comment" rows={3} placeholder="Пожелания, комментарии или важные детали..." value={comment} onChange={event => setComment(event.target.value)} maxLength={commentLimit} aria-describedby="comment-limit" />
+        <small id="comment-limit">{comment.length} / {commentLimit}</small>
+      </div>
       {submitError && <p className="form-notice" role="alert">{submitError}</p>}
-      <button type="submit" className="button button-primary" disabled={!enabled}>Отправить ответ</button>
+      <button type="submit" className="button button-primary" disabled={!enabled}>
+        <svg aria-hidden="true" width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.6}>
+          <rect x="3" y="5" width="18" height="14" rx="2" />
+          <path d="m4 7 8 6 8-6" />
+        </svg>
+        Отправить ответ
+      </button>
     </form>
   )
 }

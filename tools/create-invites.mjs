@@ -3,10 +3,10 @@ import { mkdir, mkdtemp, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
 const [site, copies, seats, ...extra] = process.argv.slice(2)
-const usage = 'npm run invites -- https://owner.github.io/wedding/ <число приглашений> <лимит сопровождающих 0–8>'
+const usage = 'npm run invites -- https://owner.github.io/wedding/ <число приглашений> <лимит сопровождающих 0–4>'
 
 if (extra.length || !/^https:\/\/[a-z\d][a-z\d-]*(?:\.[a-z\d][a-z\d-]*)+\/(?:[A-Za-z\d_-]+\/)*$/.test(site ?? '') ||
-    !/^[1-9]\d{0,3}$/.test(copies ?? '') || !/^[0-8]$/.test(seats ?? '')) {
+    !/^[1-9]\d{0,3}$/.test(copies ?? '') || !/^[0-4]$/.test(seats ?? '')) {
   console.error(usage)
   process.exitCode = 1
 } else {
@@ -19,7 +19,7 @@ if (extra.length || !/^https:\/\/[a-z\d][a-z\d-]*(?:\.[a-z\d][a-z\d-]*)+\/(?:[A-
     const token = randomBytes(24).toString('base64url')
     const hash = createHash('sha256').update(token).digest('hex')
     rows.push(`${hash},,${seats},TRUE`)
-    links.push(`${site}?invite=${token}`)
+    links.push(`${site}?invite=${token}&seats=${seats}`)
   }
 
   await writeFile(join(directory, 'invites.csv'), `${rows.join('\n')}\n`, { flag: 'wx', mode: 0o600 })

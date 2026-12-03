@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 66">
+<g transform="translate(0 0)" stroke="#8e5960" stroke-width=".85" fill="none">
+<path d="M5 61 Q23 10 92 20 M14 41 Q40 44 66 8 M28 28 Q22 10 8 4 M44 22 Q55 38 79 41"/>
+<g transform="translate(19 37) rotate(-35)">
+<path d="M0 0 Q-10 -7 0 -19 Q10 -7 0 0 M0 0 L0 -17"/>
+</g>
+<g transform="translate(31 26) rotate(30)">
+<path d="M0 0 Q-10 -7 0 -19 Q10 -7 0 0 M0 0 L0 -17"/>
+</g>
+<g transform="translate(54 22) rotate(-30)">
+<path d="M0 0 Q-10 -7 0 -19 Q10 -7 0 0 M0 0 L0 -17"/>
+</g>
+<g transform="translate(65 14) rotate(40)">
+<path d="M0 0 Q-10 -7 0 -19 Q10 -7 0 0 M0 0 L0 -17"/>
+</g>
+<g transform="translate(43 34) rotate(60)">
+<path d="M0 0 Q-10 -7 0 -19 Q10 -7 0 0 M0 0 L0 -17"/>
+</g>
+<g transform="translate(15 15) rotate(-30)">
+<path d="M0 0 Q-10 -7 0 -19 Q10 -7 0 0 M0 0 L0 -17"/>
+</g>
+<g transform="translate(77 22) rotate(80)">
+<path d="M0 0 Q-10 -7 0 -19 Q10 -7 0 0 M0 0 L0 -17"/>
+</g>
+<g transform="translate(93 19)">
+<ellipse cx="0" cy="-7" rx="4" ry="8" transform="rotate(0)"/>
+<ellipse cx="0" cy="-7" rx="4" ry="8" transform="rotate(60)"/>
+<ellipse cx="0" cy="-7" rx="4" ry="8" transform="rotate(120)"/>
+<ellipse cx="0" cy="-7" rx="4" ry="8" transform="rotate(180)"/>
+<ellipse cx="0" cy="-7" rx="4" ry="8" transform="rotate(240)"/>
+<ellipse cx="0" cy="-7" rx="4" ry="8" transform="rotate(300)"/>
+<circle r="3" fill="#bba37d"/>
+</g>
+</g>
+<g transform="translate(320 0) scale(-1 1)" stroke="#8e5960" stroke-width=".85" fill="none">
+<path d="M5 61 Q23 10 92 20 M14 41 Q40 44 66 8 M28 28 Q22 10 8 4 M44 22 Q55 38 79 41"/>
+<g transform="translate(19 37) rotate(-35)">
+<path d="M0 0 Q-10 -7 0 -19 Q10 -7 0 0 M0 0 L0 -17"/>
+</g>
+<g transform="translate(31 26) rotate(30)">
+<path d="M0 0 Q-10 -7 0 -19 Q10 -7 0 0 M0 0 L0 -17"/>
+</g>
+<g transform="translate(54 22) rotate(-30)">
+<path d="M0 0 Q-10 -7 0 -19 Q10 -7 0 0 M0 0 L0 -17"/>
+</g>
+<g transform="translate(65 14) rotate(40)">
+<path d="M0 0 Q-10 -7 0 -19 Q10 -7 0 0 M0 0 L0 -17"/>
+</g>
+<g transform="translate(43 34) rotate(60)">
+<path d="M0 0 Q-10 -7 0 -19 Q10 -7 0 0 M0 0 L0 -17"/>
+</g>
+<g transform="translate(15 15) rotate(-30)">
+<path d="M0 0 Q-10 -7 0 -19 Q10 -7 0 0 M0 0 L0 -17"/>
+</g>
+<g transform="translate(77 22) rotate(80)">
+<path d="M0 0 Q-10 -7 0 -19 Q10 -7 0 0 M0 0 L0 -17"/>
+</g>
+<g transform="translate(93 19)">
+<ellipse cx="0" cy="-7" rx="4" ry="8" transform="rotate(0)"/>
+<ellipse cx="0" cy="-7" rx="4" ry="8" transform="rotate(60)"/>
+<ellipse cx="0" cy="-7" rx="4" ry="8" transform="rotate(120)"/>
+<ellipse cx="0" cy="-7" rx="4" ry="8" transform="rotate(180)"/>
+<ellipse cx="0" cy="-7" rx="4" ry="8" transform="rotate(240)"/>
+<ellipse cx="0" cy="-7" rx="4" ry="8" transform="rotate(300)"/>
+<circle r="3" fill="#bba37d"/>
+</g>
+</g>
+</svg>
