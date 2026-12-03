@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 160" fill="none" stroke="#32151c" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <path id="petal" d="M-3-4C-8-9-13-19-9-24C-7-27-4-24-2-26C1-29 3-24 6-25C12-26 12-15 3-4Z M0-7C-2-12-5-17-5-22"/>
+    <g id="flower">
+      <use href="#petal"/>
+      <use href="#petal" transform="rotate(60)"/>
+      <use href="#petal" transform="rotate(120)"/>
+      <use href="#petal" transform="rotate(180)"/>
+      <use href="#petal" transform="rotate(240)"/>
+      <use href="#petal" transform="rotate(300)"/>
+      <circle r="4.8"/>
+      <path d="M-2 0h.1M1-2h.1M2 1h.1M0 2h.1"/>
+    </g>
+    <g id="leaf">
+      <path d="M0 0Q-7-16 0-30Q9-16 0 0Z M0-2Q3-16 0-27"/>
+    </g>
+  </defs>
+  <g stroke-width="1.45">
+    <path d="M8 3C48 4 60 41 98 50S155 30 190 44C211 52 230 52 254 37
+             M83 45C110 63 109 88 127 111
+             M71 37C79 25 94 18 105 13
+             M190 44C196 58 205 68 218 71"/>
+    <use href="#flower" transform="translate(134 120) rotate(23) scale(1.05 .92)"/>
+    <use href="#flower" transform="translate(224 76) rotate(-17) scale(.67 .57)"/>
+    <use href="#leaf" transform="translate(66 34) rotate(-68) scale(1.05)"/>
+    <use href="#leaf" transform="translate(98 58) rotate(-77) scale(.85)"/>
+    <use href="#leaf" transform="translate(151 44) rotate(38)"/>
+    <use href="#leaf" transform="translate(232 47) rotate(33) scale(.65)"/>
+    <path d="M104 14C103 7 110 4 118 5C117 12 111 16 104 14Z M251 39Q254 26 269 29Q266 39 251 39Z"/>
+  </g>
+</svg>

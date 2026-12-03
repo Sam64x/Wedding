@@ -16,11 +16,11 @@ const shortDate = new Intl.DateTimeFormat('ru-RU', {
   day: '2-digit', month: '2-digit', year: 'numeric', timeZone: wedding.timeZone,
 })
 const couplePhotos = [wedding.photos.coupleHero, ...wedding.photos.coupleStory].filter((photo): photo is Photo => Boolean(photo))
-const venuePhotos: Photo[] = [
+const venuePhotos: (Photo & { thumbnail?: string })[] = [
   { file: 'crystal-garden-panorama.webp', width: 1680, height: 1120, alt: 'Панорамный зал Crystal Garden со стеклянной крышей и видом на воду' },
-  { file: 'crystal-garden-facade.webp', width: 800, height: 533, alt: 'Стеклянный фасад и белая пергола в саду' },
-  { file: 'crystal-garden-staircase.jpeg', width: 547, height: 365, alt: 'Парадная лестница зала с цветочными гирляндами' },
-  { file: 'crystal-garden-shore.webp', width: 500, height: 333, alt: 'Вид с берега на павильон и площадку у воды' },
+  { file: 'crystal-garden-facade-large.webp', thumbnail: 'crystal-garden-facade.webp', width: 1920, height: 1280, alt: 'Стеклянный фасад и белая пергола в саду' },
+  { file: 'crystal-garden-staircase-large.webp', thumbnail: 'crystal-garden-staircase.jpeg', width: 1641, height: 1095, alt: 'Парадная лестница зала с цветочными гирляндами' },
+  { file: 'crystal-garden-shore-large.webp', thumbnail: 'crystal-garden-shore.webp', width: 1500, height: 999, alt: 'Вид с берега на павильон и площадку у воды' },
   { file: 'crystal-garden-terrace.webp', width: 1152, height: 768, alt: 'Терраса у воды с белой беседкой в цветах' },
 ]
 const showStory = Boolean(wedding.story || couplePhotos.length || import.meta.env.DEV)
@@ -211,6 +211,7 @@ function Countdown({ date }: { date: Date }) {
   const units = [Math.floor(seconds / 86400), Math.floor(seconds / 3600) % 24, Math.floor(seconds / 60) % 60, seconds % 60]
   if (!seconds) return null
   return <section className="countdown-section section" id="countdown" aria-labelledby="countdown-title" tabIndex={-1}>
+    <div className="top-cosmos" aria-hidden="true" />
     <h2 id="countdown-title">До свадьбы осталось</h2>
     <dl className="countdown">
       {units.map((unit, index) => {
@@ -221,12 +222,54 @@ function Countdown({ date }: { date: Date }) {
   </section>
 }
 
-function Gallery({ photos, className = '' }: { photos: Photo[]; className?: string }) {
-  return <div className={`gallery ${className}`}>
-    {photos.map((photo) => <figure key={photo.file} style={{ aspectRatio: photo.width / photo.height }}>
-      <img src={photoUrl(photo.file)} alt={photo.alt} width={photo.width} height={photo.height} loading="lazy" decoding="async"
-        srcSet={photo.variants?.map(({ file, width }) => `${photoUrl(file)} ${width}w`).join(', ')} sizes="(max-width: 700px) 90vw, 560px" />
-    </figure>)}
+function VenueGallery() {
+  const [active, setActive] = useState(0)
+  const start = useRef<{ x: number; y: number } | null>(null)
+  const swiped = useRef(false)
+  const count = venuePhotos.length
+  const move = (step: number) => setActive(index => (index + step + count) % count)
+
+  return <div className="venue-photos" role="group" aria-label="Фотографии Crystal Garden"
+    onTouchStart={({ touches }) => {
+      swiped.current = false
+      start.current = touches.length === 1 ? { x: touches[0].clientX, y: touches[0].clientY } : null
+    }}
+    onTouchCancel={() => { start.current = null }}
+    onTouchEnd={({ changedTouches }) => {
+      if (!start.current) return
+      const dx = changedTouches[0].clientX - start.current.x
+      const dy = changedTouches[0].clientY - start.current.y
+      start.current = null
+      if (Math.abs(dx) >= 42 && Math.abs(dx) > Math.abs(dy)) {
+        swiped.current = true
+        move(dx < 0 ? 1 : -1)
+      }
+    }}
+    onClickCapture={event => {
+      if (swiped.current && event.detail > 0) event.stopPropagation()
+      swiped.current = false
+    }}
+    onPointerDown={() => { swiped.current = false }}
+    onKeyDown={event => {
+      if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+        event.preventDefault()
+        move(event.key === 'ArrowLeft' ? -1 : 1)
+      }
+    }}>
+    <div className="venue-feature" aria-live="polite">
+      {venuePhotos.map((photo, index) => <img key={photo.file} src={photoUrl(photo.file)}
+        alt={photo.alt} width={photo.width} height={photo.height} loading="lazy"
+        aria-hidden={index !== active} draggable={false} />)}
+    </div>
+    <div className="venue-thumbnails">
+      {Array.from({ length: count - 1 }, (_, slot) => {
+        const index = (active + slot + 1) % count
+        const photo = venuePhotos[index]
+        return <button type="button" key={slot} aria-label={'Показать фото: ' + photo.alt} onClick={() => setActive(index)}>
+          <img src={photoUrl(photo.thumbnail ?? photo.file)} alt="" loading="lazy" draggable={false} />
+        </button>
+      })}
+    </div>
   </div>
 }
 
@@ -259,12 +302,14 @@ export function App() {
         <div className="invitation-copy">
           <span className="stitched-corners" aria-hidden="true"><span /><span /><span /><span /></span>
           <h1 id="invitation-title">Дорогие наши<br />родные и друзья!</h1>
-          <p>В нашей жизни наступает особенный день. Мы приглашаем вас разделить с нами свадебное торжество{eventDate && <>, которое состоится <time dateTime={eventDate.toISOString()}>{shortDate.format(eventDate)}</time></>}.</p>
+          <p>В нашей жизни наступает особенный день. Мы приглашаем вас разделить с нами свадебное торжество{eventDate ? ', которое состоится' : '.'}</p>
           {detailsMissing && <p className="configuration-note">Некоторые детали приглашения ещё уточняются.</p>}
+          {eventDate && <time className="invitation-date" dateTime={eventDate.toISOString()}>{shortDate.format(eventDate)}</time>}
         </div>
         {eventDate && <WeddingCalendar date={eventDate} />}
       </section>
       <section className="venue section" id="venue" aria-labelledby="venue-title" tabIndex={-1}>
+        <div className="top-cosmos" aria-hidden="true" />
         <div className="venue-inner">
           <div className="venue-heading">
             <h2 id="venue-title">Место нашей встречи</h2>
@@ -277,14 +322,10 @@ export function App() {
             {wedding.venue.parkingInstructions && <p>{wedding.venue.parkingInstructions}</p>}
             <a className="button button-outline" href={wedding.venue.mapUrl} rel="noreferrer" target="_blank">Открыть карту</a>
           </div>
-          <div className="venue-photos">
-            {venuePhotos.map(({ file, width, height, alt }) => (
-              <img key={file} src={photoUrl(file)} alt={alt} width={width} height={height} loading="lazy" decoding="async" />
-            ))}
-          </div>
+          <VenueGallery />
         </div>
       </section>
-      {guestProgram.length > 0 && <section className="schedule section" id="schedule" aria-labelledby="schedule-title" tabIndex={-1}>
+      {guestProgram.length > 0 && <section className="schedule section floral-paper" id="schedule" aria-labelledby="schedule-title" tabIndex={-1}>
         <div className="schedule-sheet">
           <h2 id="schedule-title">Программа дня</h2>
           <ol className="timeline">
@@ -296,10 +337,10 @@ export function App() {
               </div>
             </li>)}
           </ol>
-          <p className="schedule-note">Время отдельных событий может немного меняться.</p>
         </div>
       </section>}
       <section className="dress-code section" id="dress-code" aria-labelledby="dress-title" tabIndex={-1}>
+        <div className="top-cosmos" aria-hidden="true" />
         <h2 id="dress-title">Дресс-код</h2>
         <p>Будем рады, если в своих образах вы поддержите цветовую палитру нашего торжества.</p>
         <Carousel title="Палитра и образы" slides={shades.map(({ name, color, file, men, women }) => ({
@@ -318,7 +359,7 @@ export function App() {
           </article>,
         }))} />
       </section>
-      <section className="details section" id="details" aria-labelledby="details-title" tabIndex={-1}>
+      <section className="details section floral-paper" id="details" aria-labelledby="details-title" tabIndex={-1}>
         <h2 id="details-title">Детали</h2>
         <div className="detail-cards">
           <article className="detail-card detail-card--atmosphere">

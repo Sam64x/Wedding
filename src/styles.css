@@ -194,6 +194,7 @@ p { overflow-wrap: anywhere; }
 }
 
 .invitation, .rsvp {
+  --content-column: 46rem;
   position: relative;
   isolation: isolate;
   background: #6e1426;
@@ -202,32 +203,46 @@ p { overflow-wrap: anywhere; }
 
 .invitation { text-align: center; }
 
-.invitation::before, .rsvp::before {
+:is(.invitation, .rsvp)::before,
+:is(.invitation, .rsvp)::after {
   content: '';
   position: absolute;
   z-index: -1;
-  inset: 0;
-  background: url('./assets/cosmos-jacquard.svg') center / clamp(16rem, 34vw, 29rem) repeat;
+  inset-block: .5rem;
+  width: max(0px, calc((100% - var(--content-column)) / 2 - .5rem));
+  background: url('./assets/cosmos-jacquard.svg') center / contain no-repeat;
   opacity: .46;
   pointer-events: none;
+}
+:is(.invitation, .rsvp)::before { left: 0; }
+:is(.invitation, .rsvp)::after { right: 0; transform: scaleX(-1); }
+@media (max-width: 60rem) {
+  :is(.invitation, .rsvp)::before,
+  :is(.invitation, .rsvp)::after { content: none; }
 }
 
 .invitation-copy, .rsvp-inner {
   position: relative;
-  max-width: 46rem;
+  max-width: var(--content-column);
   margin-inline: auto;
-  padding: clamp(2.35rem, 5vw, 3.8rem) clamp(1.3rem, 4.5vw, 3.5rem);
-  border: 1px solid var(--color-ivory);
+  --frame-padding: clamp(2.35rem, 5vw, 3.8rem);
+  --stitch-inset: .42rem;
+  padding: var(--frame-padding) clamp(1.3rem, 4.5vw, 3.5rem);
+
+  --frame-ink: #f8f0e1;
+  color: var(--frame-ink);
+  border: 1px solid var(--frame-ink);
   border-radius: .45rem;
-  background: #771430;
-  box-shadow: 0 0 0 .25rem var(--color-burgundy), 0 0 0 calc(.25rem + 1px) rgb(224 192 137 / .62);
+  --frame-fill: #640a23;
+  background: var(--frame-fill);
+  box-shadow: 0 0 0 .25rem var(--frame-fill), 0 0 0 calc(.25rem + 1px) var(--frame-ink);
 }
 
 .invitation-copy::before, .rsvp-inner::before {
   content: '';
   position: absolute;
-  inset: .42rem;
-  border: 2px dashed #dfc79c;
+  inset: var(--stitch-inset);
+  border: 2px dashed var(--frame-ink);
   border-radius: .22rem;
   pointer-events: none;
 }
@@ -237,7 +252,8 @@ p { overflow-wrap: anywhere; }
   position: absolute;
   width: clamp(1.125rem, 3vw, 2rem);
   aspect-ratio: 1;
-  background: url('./assets/invitation-corner-stitch.svg') center / contain no-repeat;
+  background: var(--frame-ink);
+  mask: url('./assets/invitation-corner-stitch.svg') center / contain no-repeat;
 }
 .stitched-corners > :nth-child(1) { top: 0; left: 0; }
 .stitched-corners > :nth-child(2) { top: 0; right: 0; transform: rotate(90deg); }
@@ -246,8 +262,8 @@ p { overflow-wrap: anywhere; }
 
 .invitation-copy h1 { font-size: clamp(2rem, 7vw, 5.4rem); letter-spacing: -.035em; }
 .invitation-copy p { margin: clamp(1rem, 2.5vw, 1.6rem) auto 0; max-width: 34rem; font-size: clamp(1rem, 2vw, 1.125rem); }
-.invitation-copy .configuration-note { color: #f0cdd3; font-size: .9375rem; }
-.invitation-copy time { font-weight: 600; white-space: nowrap; }
+.invitation-copy .configuration-note { font-size: .9375rem; }
+.invitation-date { display: block; margin-block-start: calc(var(--frame-padding) - var(--stitch-inset)); text-align: center; font: italic 400 clamp(1.45rem, 3vw, 2rem)/1.2 var(--font-script); white-space: nowrap; }
 .rsvp h2 { color: inherit; }
 .wedding-calendar {
   width: min(100%, 34rem);
@@ -266,14 +282,17 @@ p { overflow-wrap: anywhere; }
 .wedding-calendar td time { position: relative; z-index: 1; }
 .calendar-note { display: block; margin-top: clamp(.95rem, 3vw, 1.3rem); color: var(--color-wine); font: 400 clamp(1.45rem, 4vw, 2.4rem)/1.2 var(--font-script); }
 .countdown-section, .story, .schedule, .dress-code, .details { text-align: center; }
-.countdown-section {
+.countdown-section, .dress-code, .venue {
   position: relative;
   isolation: isolate;
   overflow: clip;
+}
+.countdown-section {
   background: var(--paper) #f7eedf;
   border-block: 1px solid #d5bd98;
 }
-.countdown-section::before, .countdown-section::after {
+:is(.countdown-section, .dress-code, .venue)::before,
+:is(.countdown-section, .dress-code, .venue)::after {
   content: '';
   position: absolute;
   z-index: -1;
@@ -285,8 +304,8 @@ p { overflow-wrap: anywhere; }
   pointer-events: none;
   mask: url('./assets/cosmos-sprig.svg') center / contain no-repeat;
 }
-.countdown-section::before { left: -3%; transform: rotate(17deg); }
-.countdown-section::after { right: -3%; transform: scaleX(-1) rotate(17deg); }
+:is(.countdown-section, .dress-code, .venue)::before { left: -3%; transform: rotate(17deg); }
+:is(.countdown-section, .dress-code, .venue)::after { right: -3%; transform: scaleX(-1) rotate(17deg); }
 .countdown-section h2 {
   font-size: clamp(2.45rem, 7vw, 5.2rem);
   text-wrap: balance;
@@ -344,7 +363,6 @@ p { overflow-wrap: anywhere; }
 .gallery img { width: 100%; height: 100%; object-fit: cover; background: var(--color-beige); }
 .photo-placeholder { display: grid; place-items: center; min-height: 12rem; padding: 1.5rem; text-align: center; background: var(--paper); color: var(--muted); border: 1px solid var(--border); }
 
-.venue { background: var(--color-beige); }
 .venue-inner {
   position: relative;
   isolation: isolate;
@@ -373,28 +391,58 @@ p { overflow-wrap: anywhere; }
 .venue-info { display: grid; gap: .85rem; }
 .venue-address { font-weight: 600; }
 .venue-info .button { justify-self: start; margin-top: .25rem; }
-.venue-photos {
+.venue-photos { display: grid; gap: .8rem; touch-action: pan-y pinch-zoom; }
+.venue-feature {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(.25rem, .75vw, .65rem);
-  padding: clamp(.3rem, .7vw, .6rem);
+  width: 100%;
+  grid-template-columns: minmax(0, 1fr);
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
   border: 1px solid var(--color-gold);
+  padding: .25rem;
   background: var(--color-surface);
 }
-.venue-photos img { width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
-.venue-photos img:first-child { grid-column: 1 / -1; }
+.venue-feature img {
+  grid-area: 1 / 1;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity .45s ease;
+}
+.venue-feature img[aria-hidden="false"] { opacity: 1; z-index: 1; }
+.venue-thumbnails {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(.3rem, 1vw, .65rem);
+}
+.venue-thumbnails button {
+  min-height: 44px;
+  padding: 2px;
+  border: 1px solid var(--border);
+  background: var(--color-surface);
+}
+.venue-thumbnails button:hover, .venue-thumbnails button:focus-visible { border-color: var(--color-burgundy); }
+.venue-thumbnails img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
+@media (prefers-reduced-motion: reduce) {
+  .venue-feature img { transition: none; }
+}
 .venue-photo-credit { justify-self: end; margin-top: -.5rem; color: var(--muted); font-size: .875rem; }
 
-.schedule { background: var(--color-burgundy); }
+.schedule { --content-column: 54rem; }
 .schedule-sheet {
   position: relative;
-  max-width: 54rem;
+  max-width: var(--content-column);
   margin-inline: auto;
   padding: clamp(2.4rem, 6vw, 4.5rem) 0 2rem;
-  background: var(--paper) #fff9ee;
-  border-inline: .35rem double #ba976f;
+  background: linear-gradient(155deg, #83172b, #681024);
+  color: #f5dfdb;
+  border-radius: .75rem;
+  mask: radial-gradient(circle at 50% -.25rem, transparent 2.15rem, #000 2.2rem);
 }
-.schedule-sheet h2 { font-size: clamp(2.6rem, 7vw, 5rem); }
+.schedule-sheet h2 { color: #fff3ef; font-size: clamp(2.6rem, 7vw, 5rem); }
 .timeline {
   margin: 2rem auto 1.5rem;
   padding: 0;
@@ -431,21 +479,32 @@ p { overflow-wrap: anywhere; }
 .timeline li:nth-child(even)::after { left: 15%; }
 .route-stop { position: relative; width: 59%; margin-left: 9%; }
 .timeline li:nth-child(even) .route-stop { margin-left: 32%; }
-.route-stop time { color: var(--color-burgundy); letter-spacing: .12em; font-variant-numeric: tabular-nums; }
-.route-stop h3 { margin-block: .2rem .4rem; font: 400 clamp(1.7rem, 4.5vw, 3rem)/1.07 'Marck Script', var(--font-script); color: var(--color-burgundy); }
-.route-stop p { max-width: 31ch; font-size: clamp(.9rem, 1.6vw, 1rem); line-height: 1.45; color: var(--muted); }
-.schedule-note { max-width: 40ch; margin-inline: auto; padding-inline: 1rem; color: var(--muted); font-size: .875rem; }
-.schedule-note::before {
-  content: '';
-  display: block;
-  width: 6rem;
-  height: 1rem;
-  margin: 0 auto .8rem;
-  background: #98764e;
-  mask: url('./assets/divider.svg') center / contain no-repeat;
-}
+.route-stop time { color: inherit; letter-spacing: .12em; font-variant-numeric: tabular-nums; }
+.route-stop h3 { margin-block: .2rem .4rem; font: 400 clamp(1.7rem, 4.5vw, 3rem)/1.07 'Marck Script', var(--font-script); color: #fff3ef; }
+.route-stop p { max-width: 31ch; font-size: clamp(.9rem, 1.6vw, 1rem); line-height: 1.45; }
 
-.dress-code { background: var(--paper); }
+.dress-code, .venue { background: var(--paper); }
+.top-cosmos {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+}
+.top-cosmos::before, .top-cosmos::after {
+  content: '';
+  position: absolute;
+  width: clamp(6.5rem, 24vw, 21rem);
+  aspect-ratio: 280 / 160;
+  background: #ad826b;
+  opacity: .38;
+  mask: url('./assets/dress-code-sprig.svg') center / contain no-repeat;
+}
+.top-cosmos::before { top: .25rem; left: 0; }
+.top-cosmos::after {
+  top: .7rem;
+  right: -.6rem;
+  transform: scaleX(-1) rotate(-9deg) scale(.85);
+}
 .carousel { max-width: 52rem; margin: clamp(1.6rem, 4vw, 2.75rem) auto 0; color: var(--color-burgundy); }
 .carousel-track {
   display: grid;
@@ -497,7 +556,36 @@ p { overflow-wrap: anywhere; }
 .carousel-dots button[aria-current]::after { background: var(--color-wine); }
 .details address { display: grid; justify-content: center; margin-top: 1rem; font-style: normal; }
 .details address a { min-height: 2.75rem; display: flex; align-items: center; }
-.details { background: var(--color-beige); border-block: 1px solid #d8c6a9; }
+.floral-paper {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  background: var(--color-beige);
+  border-block: 1px solid #d8c6a9;
+}
+.floral-paper::before, .floral-paper::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  width: clamp(2.8rem, calc((100% - var(--content-column, var(--page-max-width))) / 2.4), 19rem);
+  aspect-ratio: 3 / 4;
+  background: #956e61;
+  opacity: .44;
+  pointer-events: none;
+}
+.floral-paper::before {
+  top: 1%;
+  left: 1%;
+  mask: url('./assets/botanical.svg') center / contain no-repeat;
+  transform: rotate(-12deg);
+}
+.floral-paper::after {
+  bottom: 1%;
+  right: 1%;
+  mask: url('./assets/chrysanthemum.svg') center / contain no-repeat;
+  transform: scaleX(-1) rotate(-8deg);
+}
+
 .detail-cards {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -541,7 +629,7 @@ p { overflow-wrap: anywhere; }
 
 .farewell {
   text-align: center;
-  background: var(--paper) #eadcc7;
+  background: var(--color-beige);
 }
 .farewell-letter {
   position: relative;
@@ -655,7 +743,7 @@ p { overflow-wrap: anywhere; }
 }
 
 @media (width < 48rem) {
-  .venue.section { padding: 0; }
+  .venue.section { padding-inline: 0; }
   .venue-inner {
     grid-template-columns: minmax(0, 1fr);
     gap: 1.5rem;
