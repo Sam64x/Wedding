@@ -1,11 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
-<g stroke="#650e28" fill="none" stroke-width="1">
-<path d="M24 43 Q22 24 24 13 M24 33 Q6 31 8 18 Q24 17 24 33 M24 25 Q39 25 40 12 Q24 12 24 25"/>
-<ellipse cx="24" cy="6" rx="3" ry="6" transform="rotate(0 24 12)"/>
-<ellipse cx="24" cy="6" rx="3" ry="6" transform="rotate(72 24 12)"/>
-<ellipse cx="24" cy="6" rx="3" ry="6" transform="rotate(144 24 12)"/>
-<ellipse cx="24" cy="6" rx="3" ry="6" transform="rotate(216 24 12)"/>
-<ellipse cx="24" cy="6" rx="3" ry="6" transform="rotate(288 24 12)"/>
-<circle cx="24" cy="12" r="2" fill="#bba37d"/>
-</g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" fill="none" stroke="#733245" stroke-width="1.15" stroke-linecap="round">
+  <defs>
+    <path id="petal" d="M-.9-3.1C-2-5.3-4.6-10.2-3.5-12.4C-2.9-13.6-1.6-13.4-.7-12.9C.4-12.4 1.1-14 2.4-13.4C4.8-12.3 2.8-6.2.9-3.1Z"/>
+    <g id="bloom" fill="#f3e5dc" stroke-linejoin="round">
+      <use href="#petal" transform="rotate(0)"/>
+      <use href="#petal" transform="rotate(45)"/>
+      <use href="#petal" transform="rotate(90)"/>
+      <use href="#petal" transform="rotate(135)"/>
+      <use href="#petal" transform="rotate(180)"/>
+      <use href="#petal" transform="rotate(225)"/>
+      <use href="#petal" transform="rotate(270)"/>
+      <use href="#petal" transform="rotate(315)"/>
+      <circle r="2.7" fill="#c8aa79"/>
+    </g>
+  </defs>
+  <use href="#bloom" transform="translate(20 20) scale(1.16)"/>
 </svg>

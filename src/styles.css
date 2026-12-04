@@ -782,7 +782,11 @@ p { overflow-wrap: anywhere; }
   color: var(--color-ink);
   font-size: 1rem;
 }
-.rsvp-form .field #respondent { background: #f1efed; border-color: transparent; }
+.rsvp-form .field :is(input, textarea)::placeholder { color: #806b61; opacity: 1; }
+.rsvp-form .field :is(input, select, textarea):focus-visible {
+  outline: 2px solid var(--letter-accent);
+  outline-offset: 2px;
+}
 .rsvp-form .field textarea { resize: vertical; }
 .rsvp-form .choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }
 .rsvp-form .choice {

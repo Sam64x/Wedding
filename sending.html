@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Отправляем ваш ответ</title>
+  <link rel="stylesheet" href="./src/sending.css">
+</head>
+<body>
+  <main>
+    <div class="stage" aria-hidden="true">
+      <div class="envelope">
+        <div class="back"></div>
+        <div class="letter">
+          <div class="panel crest"><span>С &amp; С</span></div>
+          <div class="panel answer"><i>Ваш ответ</i><b id="name"></b></div>
+          <div class="panel decision"></div>
+        </div>
+        <div class="pocket"></div>
+        <div class="flap"></div>
+        <div class="seal">С·С</div>
+      </div>
+    </div>
+    <h1 role="status">Отправка...</h1>
+    <a hidden href="./">Вернуться к приглашению</a>
+  </main>
+  <script type="module" src="./src/sending.ts"></script>
+</body>
+</html>

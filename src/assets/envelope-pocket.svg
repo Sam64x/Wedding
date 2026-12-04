@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 490">
+  <defs>
+    <linearGradient id="envelope-sides" x2="0" y2="1">
+      <stop stop-color="#792534" />
+      <stop offset="1" stop-color="#4A101B" />
+    </linearGradient>
+    <linearGradient id="envelope-front" x2=".2" y2="1">
+      <stop stop-color="#7E2937" />
+      <stop offset="1" stop-color="#581825" />
+    </linearGradient>
+  </defs>
+  <path d="M16 16 380 266 744 16V462A12 12 0 0 1 732 474H28A12 12 0 0 1 16 462Z" fill="url(#envelope-sides)" />
+  <path d="M20 470 364 226Q380 214 396 226L740 470A12 12 0 0 1 732 474H28A12 12 0 0 1 20 470Z" fill="url(#envelope-front)" />
+  <path d="M20 470 364 226Q380 214 396 226L740 470" fill="none" stroke="#ECBEB1" stroke-opacity=".23" stroke-width="2" />
+</svg>

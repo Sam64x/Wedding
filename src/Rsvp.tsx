@@ -54,12 +54,6 @@ export function Rsvp() {
         {enabled || import.meta.env.DEV
           ? <RsvpForm enabled={enabled} note={note} />
           : <p className="rsvp-message">{note}</p>}
-        <p className="letter-signature">
-          С любовью, Сёма и Софа
-          <svg aria-hidden="true" viewBox="0 0 52 13" fill="none">
-            <path d="M1 12Q26 4 51 12M19 10Q13 2 6 7M33 10Q39 2 46 7" stroke="currentColor" />
-          </svg>
-        </p>
       </div>
     </section>
   )
@@ -112,8 +106,17 @@ function RsvpForm({ enabled, note }: { enabled: boolean; note: string }) {
       setErrors(problems)
       const fieldId = firstError === 0 ? 'respondent' : `companion-${activeCompanions[firstError - 1].id}`
       requestAnimationFrame(() => document.getElementById(fieldId)?.focus())
-    } else if (!requestId.current.value) {
-      requestId.current.value = crypto.randomUUID()
+    } else {
+      event.preventDefault()
+      requestId.current.value ||= crypto.randomUUID()
+      const key = requestId.current.value
+      const fields = Array.from(new FormData(event.currentTarget).entries())
+      try {
+        sessionStorage.setItem('rsvp-send:' + key, JSON.stringify(fields))
+        location.assign(import.meta.env.BASE_URL + 'sending.html#' + key)
+      } catch {
+        event.currentTarget.submit()
+      }
     }
   }
 

@@ -3,6 +3,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { AnchorHTMLAttributes, MouseEvent, ReactNode } from 'react'
 import seal from './assets/wax-seal.svg'
 import envelope from './assets/envelope.svg'
+import envelopePocket from './assets/envelope-pocket.svg'
 import heart from './assets/heart.png'
 import { dateFormatter, eventDate, photoUrl, rsvpDeadline, rsvpEndpoint, wedding } from './config/wedding'
 import type { Photo } from './config/wedding'
@@ -15,7 +16,7 @@ const dateText = eventDate ? dateFormatter.format(eventDate) : ''
 const shortDate = new Intl.DateTimeFormat('ru-RU', {
   day: '2-digit', month: '2-digit', year: 'numeric', timeZone: wedding.timeZone,
 })
-const couplePhotos = [wedding.photos.coupleHero, ...wedding.photos.coupleStory].filter((photo): photo is Photo => Boolean(photo))
+
 const venuePhotos: (Photo & { thumbnail?: string })[] = [
   { file: 'crystal-garden-panorama.webp', width: 1680, height: 1120, alt: 'Панорамный зал Crystal Garden со стеклянной крышей и видом на воду' },
   { file: 'crystal-garden-facade-large.webp', thumbnail: 'crystal-garden-facade.webp', width: 1920, height: 1280, alt: 'Стеклянный фасад и белая пергола в саду' },
@@ -23,11 +24,10 @@ const venuePhotos: (Photo & { thumbnail?: string })[] = [
   { file: 'crystal-garden-shore-large.webp', thumbnail: 'crystal-garden-shore.webp', width: 1500, height: 999, alt: 'Вид с берега на павильон и площадку у воды' },
   { file: 'crystal-garden-terrace.webp', width: 1152, height: 768, alt: 'Терраса у воды с белой беседкой в цветах' },
 ]
-const showStory = Boolean(wedding.story || couplePhotos.length || import.meta.env.DEV)
+
 const navigation = [
   { section: 'invitation', label: 'Приглашение' },
   ...(eventDate ? [{ section: 'date', label: 'Дата' }] : []),
-  ...(showStory ? [{ section: 'story', label: 'История' }] : []),
   { section: 'venue', label: 'Место' },
   ...(guestProgram.length ? [{ section: 'schedule', label: 'Программа' }] : []),
   { section: 'dress-code', label: 'Дресс-код' },
@@ -106,21 +106,7 @@ function Envelope() {
         <span className="divider" />
         <em>Приглашение</em>
       </span>
-      <svg className="envelope-pocket" viewBox="0 0 760 490">
-        <defs>
-          <linearGradient id="envelope-sides" x2="0" y2="1">
-            <stop stopColor="#792534" />
-            <stop offset="1" stopColor="#4A101B" />
-          </linearGradient>
-          <linearGradient id="envelope-front" x2=".2" y2="1">
-            <stop stopColor="#7E2937" />
-            <stop offset="1" stopColor="#581825" />
-          </linearGradient>
-        </defs>
-        <path d="M16 16 380 266 744 16V462A12 12 0 0 1 732 474H28A12 12 0 0 1 16 462Z" fill="url(#envelope-sides)" />
-        <path d="M20 470 364 226Q380 214 396 226L740 470A12 12 0 0 1 732 474H28A12 12 0 0 1 20 470Z" fill="url(#envelope-front)" />
-        <path d="M20 470 364 226Q380 214 396 226L740 470" fill="none" stroke="#ECBEB1" strokeOpacity=".23" strokeWidth="2" />
-      </svg>
+      <img className="envelope-pocket" src={envelopePocket} width="760" height="490" alt="" draggable="false" />
       <img className="envelope-flap" src={envelope} width="760" height="490" alt="" draggable="false" />
       <span className="envelope-seal">
         <img src={seal} width="160" height="160" alt="" draggable="false" />
