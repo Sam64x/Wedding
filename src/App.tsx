@@ -362,16 +362,16 @@ export function App() {
             <h3>Цветы</h3>
             <p>Пожалуйста, не дарите нам живые цветы. Мы не успеем насладиться их красотой до отъезда в свадебное путешествие.</p>
           </article>
+          <article className="detail-card detail-card--little-guests" id="little-guests" aria-labelledby="little-guests-title" tabIndex={-1}>
+            <h3 id="little-guests-title">Маленькие гости</h3>
+            <p>Мы будем рады видеть на свадьбе и маленьких гостей. Если вы придёте с детьми, пожалуйста, укажите их имена в анкете. Так мы сможем всё подготовить к их приходу.</p>
+          </article>
           <article className="detail-card detail-card--rsvp">
             <h3>Анкета</h3>
             <p>Просим подтвердить ваше присутствие до 29 апреля 2027 года.</p>
             <SectionLink section="rsvp" className="button button-primary detail-cta">АНКЕТА</SectionLink>
           </article>
-          <article className="detail-card detail-card--little-guests" id="little-guests" aria-labelledby="little-guests-title" tabIndex={-1}>
-            <h3 id="little-guests-title">Маленькие гости</h3>
-            <p>Мы будем рады видеть на свадьбе и маленьких гостей. Если вы придёте с детьми, пожалуйста, укажите их имена в анкете. Так мы сможем всё подготовить к их приходу.</p>
-            <SectionLink section="rsvp" className="button button-primary detail-cta">АНКЕТА</SectionLink>
-          </article>
+
         </div>
         {wedding.wishes && <p>{wedding.wishes}</p>}
         {wedding.contacts.length > 0 && <address>{wedding.contacts.map((contact) => <a key={`${contact.label}-${contact.href}`} href={contact.href}>{contact.label} · {contact.value}</a>)}</address>}
