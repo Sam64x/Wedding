@@ -2,7 +2,15 @@ const INVITE_HEADERS = ['invite_hash', 'display_name', 'max_companions', 'active
 const RESPONSE_HEADERS = [
   'invite_hash', 'updated_at', 'status', 'respondent_name', 'companions_json',
   'adults_count', 'children_count', 'total_confirmed', 'comment', 'request_id', 'processed_request_ids',
+  'menu_preference', 'bar_preferences',
 ];
+const MENU_OPTIONS = new Map([
+  ['meat', 'Мясное'], ['vegetarian', 'Вегетарианское'],
+]);
+const BAR_OPTIONS = new Map([
+  ['wine', 'Вино'], ['champagne', 'Шампанское'], ['spirits', 'Крепкие напитки'],
+  ['non-alcoholic', 'Безалкогольные напитки'],
+]);
 const RSVP_ERRORS = Object.freeze({
   invalid: 'Проверьте поля и отправьте ответ ещё раз.',
   invite: 'Приглашение недействительно. Проверьте персональную ссылку или свяжитесь с организатором.',
@@ -75,7 +83,18 @@ function readAnswer_(event, allowChildren) {
   const comment = rawComment.normalize('NFC').replace(/\r\n?/g, '\n').trim();
   const companions = status === 'yes' ? readCompanions_(fields, allowChildren, respondent, Boolean(token)) : [];
   const hash = token ? hashToken_(token) : 'rsvp:' + requestId;
-  return { hash, personal: Boolean(token), requestId, status, respondent, companions, comment };
+  const preferences = status === 'yes' ? readPreferences_(fields) : { menu: '', bar: '' };
+  return { hash, personal: Boolean(token), requestId, status, respondent, companions, comment, ...preferences };
+}
+
+function readPreferences_(fields) {
+  const menu = readField_(fields, 'menuPreference', true);
+  const bar = fields.barPreference ?? [];
+  if ((menu && !MENU_OPTIONS.has(menu)) || !Array.isArray(bar) || bar.length > BAR_OPTIONS.size ||
+      bar.some((value) => !BAR_OPTIONS.has(value)) || new Set(bar).size !== bar.length) {
+    throw new RsvpError(RSVP_ERRORS.invalid);
+  }
+  return { menu: MENU_OPTIONS.get(menu) || '', bar: bar.map((value) => BAR_OPTIONS.get(value)).join(', ') };
 }
 
 function hashToken_(token) {
@@ -153,7 +172,7 @@ function saveAnswer_(sheetId, deadline, answer, allowChildren) {
     const children = answer.companions.filter((companion) => companion.category === 'child').length;
     const values = [answer.hash, now, answer.status, sheetText_(answer.respondent), JSON.stringify(answer.companions),
       allowChildren ? total - children : '', allowChildren ? children : '', total,
-      sheetText_(answer.comment), answer.requestId, JSON.stringify(processed)];
+      sheetText_(answer.comment), answer.requestId, JSON.stringify(processed), answer.menu, answer.bar];
     if (row) responses.getRange(row, 1, 1, RESPONSE_HEADERS.length).setValues([values]);
     else responses.appendRow(values);
     SpreadsheetApp.flush();

@@ -329,6 +329,12 @@ export function App() {
         <div className="top-cosmos" aria-hidden="true" />
         <h2 id="dress-title">Дресс-код</h2>
         <p>Будем рады, если в своих образах вы поддержите цветовую палитру нашего торжества.</p>
+        <ul className="dress-palette" aria-label="Цвета дресс-кода">
+          {shades.map(({ name, color }) => <li key={name}>
+            <span className="dress-swatch" style={{ backgroundColor: color }} title={name} />
+            <span className="visually-hidden">{name}</span>
+          </li>)}
+        </ul>
         <Carousel title="Палитра и образы" slides={shades.map(({ name, color, file, men, women }) => ({
           label: name,
           content: <article className="color-card">
@@ -358,11 +364,13 @@ export function App() {
           </article>
           <article className="detail-card detail-card--rsvp">
             <h3>Анкета</h3>
-            <p>Просим подтвердить ваше присутствие до 29 апреля 2027 года. Для этого <SectionLink section="rsvp">заполните анкету</SectionLink>.</p>
+            <p>Просим подтвердить ваше присутствие до 29 апреля 2027 года.</p>
+            <SectionLink section="rsvp" className="button button-primary detail-cta">АНКЕТА</SectionLink>
           </article>
           <article className="detail-card detail-card--little-guests" id="little-guests" aria-labelledby="little-guests-title" tabIndex={-1}>
             <h3 id="little-guests-title">Маленькие гости</h3>
-            <p>Мы будем рады видеть на свадьбе и маленьких гостей. Если вы придёте с детьми, пожалуйста, укажите их имена в <SectionLink section="rsvp">анкете</SectionLink>. Так мы сможем всё подготовить к их приходу.</p>
+            <p>Мы будем рады видеть на свадьбе и маленьких гостей. Если вы придёте с детьми, пожалуйста, укажите их имена в анкете. Так мы сможем всё подготовить к их приходу.</p>
+            <SectionLink section="rsvp" className="button button-primary detail-cta">АНКЕТА</SectionLink>
           </article>
         </div>
         {wedding.wishes && <p>{wedding.wishes}</p>}

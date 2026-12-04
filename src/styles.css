@@ -504,6 +504,24 @@ p { overflow-wrap: anywhere; }
   right: -.6rem;
   transform: scaleX(-1) rotate(-9deg) scale(.85);
 }
+.dress-palette {
+  display: flex;
+  justify-content: center;
+  gap: clamp(.55rem, 2.8vw, 1.25rem);
+  margin: clamp(1.15rem, 3vw, 1.85rem) auto 0;
+  padding: 0;
+  list-style: none;
+}
+.dress-swatch {
+  display: block;
+  width: clamp(1.85rem, 7vw, 2.85rem);
+  aspect-ratio: 1;
+  border: 1px solid rgb(59 12 20 / .24);
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 2px rgb(255 255 255 / .26);
+}
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
 .carousel { max-width: 52rem; margin: clamp(1.6rem, 4vw, 2.75rem) auto 0; color: var(--color-burgundy); }
 .carousel-track {
   display: grid;
@@ -623,8 +641,17 @@ p { overflow-wrap: anywhere; }
 .detail-card--rsvp { --detail-flower: url('./assets/cosmos-sprig.svg'); }
 .detail-card h3 { margin-bottom: .85rem; color: #fff3ef; font: 400 clamp(2.2rem, 4vw, 3rem)/1.1 'Marck Script', var(--font-script); }
 .detail-card p { max-width: 32ch; font-size: clamp(.975rem, 1.35vw, 1.0625rem); line-height: 1.65; }
-.detail-card a { color: #fff3ef; font-weight: 600; }
-.detail-card a:hover { color: #ffd2dc; }
+.detail-card .detail-cta {
+  margin-top: 1rem;
+  padding-inline: 1.5rem;
+  border-color: #efb6c0;
+  border-radius: 999px;
+  color: #fff3ef;
+  font-size: .8125rem;
+  letter-spacing: .12em;
+}
+.detail-card .detail-cta:hover { border-color: #fff3ef; }
+.detail-card .detail-cta:focus-visible { outline-color: #fff3ef; }
 
 .farewell {
   text-align: center;
@@ -814,6 +841,24 @@ p { overflow-wrap: anywhere; }
   color: inherit;
 }
 .rsvp-form .choice input:checked { background: radial-gradient(circle, currentColor 42%, transparent 48%); }
+.rsvp-form .rsvp-preferences { display: grid; gap: var(--field-gap); }
+.rsvp-preferences legend span { color: var(--letter-muted); font-weight: 400; }
+.bar-choice {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  min-height: 2.75rem;
+  padding: .5rem .65rem;
+  border: 1px solid #cbb99c;
+  border-radius: .3rem;
+  line-height: 1.35;
+  cursor: pointer;
+}
+.bar-choice input { flex: 0 0 auto; margin: 0; accent-color: var(--letter-accent); }
+.bar-choice:has(input:checked) { background: #eee0d5; border-color: var(--letter-accent); }
+@media (max-width: 26rem) {
+  .rsvp-preferences .choices { grid-template-columns: minmax(0, 1fr); }
+}
 .rsvp-form .button-primary {
   gap: .55rem;
   min-height: 3.35rem;

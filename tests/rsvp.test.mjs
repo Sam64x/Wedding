@@ -167,6 +167,22 @@ test('обновление одной строки и ретраи текуще�
   assert.equal(writes(), 2)
 })
 
+test('предпочтения по меню и бару сохраняются и очищаются при отказе', () => {
+  const { post, responses } = fixture()
+  assert.match(post({ menuPreference: ['vegetarian'], barPreference: ['wine', 'non-alcoholic'] }), success)
+  assert.deepEqual([...responses[1].slice(11)], ['Вегетарианское', 'Вино, Безалкогольные напитки'])
+  assert.match(post({ status: ['no'], menuPreference: ['meat'], barPreference: ['champagne'] }), success)
+  assert.deepEqual([...responses[1].slice(11)], ['', ''])
+})
+
+test('неизвестные и повторяющиеся предпочтения не записываются', () => {
+  const { post, responses } = fixture()
+  assert.match(post({ menuPreference: ['other'] }), /Проверьте поля/)
+  assert.match(post({ barPreference: ['other'] }), /Проверьте поля/)
+  assert.match(post({ barPreference: ['wine', 'wine'] }), /Проверьте поля/)
+  assert.equal(responses.length, 1)
+})
+
 test('ошибка записи, занятая блокировка и фиксированный адрес возврата', () => {
   const { post, locked, app } = fixture({ failure: true })
   assert.match(post(), /не подтверждено/)

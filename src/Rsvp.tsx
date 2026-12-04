@@ -12,6 +12,13 @@ const statuses: { value: Status; label: string }[] = [
   { value: 'no', label: 'К сожалению, не смогу' },
 ]
 
+const drinks = [
+  { value: 'wine', label: 'Вино' },
+  { value: 'champagne', label: 'Шампанское' },
+  { value: 'spirits', label: 'Крепкие напитки' },
+  { value: 'non-alcoholic', label: 'Безалкогольные напитки' },
+]
+
 export function Rsvp() {
   const [closed, setClosed] = useState(() => Boolean(rsvpDeadline && Date.now() > rsvpDeadline.getTime()))
 
@@ -176,6 +183,25 @@ function RsvpForm({ enabled, note }: { enabled: boolean; note: string }) {
           <p className="seat-summary">Для вас {count + 1} {['место', 'места', 'места', 'места', 'мест'][count]} за праздничным столом</p>
         </fieldset></div>
       </div>
+      {status === 'yes' && <div className="rsvp-preferences">
+        <div className="field">
+          <label htmlFor="menu-preference">Предпочтения по меню <span>(по желанию)</span></label>
+          <select id="menu-preference" name="menuPreference" defaultValue="">
+            <option value="">Не выбрано</option>
+            <option value="meat">Мясное</option>
+            <option value="vegetarian">Вегетарианское</option>
+          </select>
+        </div>
+        <fieldset>
+          <legend>Предпочтения по бару <span>(можно выбрать несколько)</span></legend>
+          <div className="choices">
+            {drinks.map(({ value, label }) => <label className="bar-choice" key={value}>
+              <input type="checkbox" name="barPreference" value={value} />
+              {label}
+            </label>)}
+          </div>
+        </fieldset>
+      </div>}
       <div className="field">
         <label htmlFor="comment">Несколько слов для нас <span>(по желанию)</span></label>
         <textarea id="comment" name="comment" rows={3} placeholder="Пожелания, комментарии или важные детали..." value={comment} onChange={event => setComment(event.target.value)} maxLength={commentLimit} aria-describedby="comment-limit" />
