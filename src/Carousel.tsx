@@ -1,13 +1,17 @@
 import { useId, useRef, useState } from 'react'
 import type { CSSProperties, PointerEvent, ReactNode } from 'react'
 
-export function Carousel({ title, slides }: { title: string; slides: { label: string; content: ReactNode }[] }) {
+export function Carousel({ title, slides }: { title: string; slides: { label: string; color: string; content: ReactNode }[] }) {
   const [active, setActive] = useState(0)
   const [displacement, setDisplacement] = useState<number | null>(null)
   const drag = useRef<{ pointerId: number; x: number } | null>(null)
   const trackId = useId()
   const count = slides.length
   const middle = Math.floor(count / 2)
+
+  function positionOf(index: number) {
+    return (index - active + count + middle) % count - middle
+  }
 
   function go(index: number) {
     setActive((index + count) % count)
@@ -22,6 +26,13 @@ export function Carousel({ title, slides }: { title: string; slides: { label: st
   }
 
   return <section className="carousel" aria-label={title} aria-roledescription="карусель">
+    <ul className="dress-palette" aria-label="Цвета дресс-кода">
+      {slides.map(({ label, color }, index) => <li key={label} style={{ gridColumn: positionOf(index) + middle + 1 }}>
+        <button type="button" className="dress-swatch" style={{ backgroundColor: color }}
+          title={label} aria-label={label} aria-controls={trackId}
+          aria-current={index === active ? 'true' : undefined} onClick={() => go(index)} />
+      </li>)}
+    </ul>
     <ul className="carousel-track" id={trackId} tabIndex={0} aria-label={title}
       data-dragging={displacement !== null ? '' : undefined}
       style={{ '--drag-x': `${displacement ?? 0}px` } as CSSProperties}
@@ -43,7 +54,7 @@ export function Carousel({ title, slides }: { title: string; slides: { label: st
         go(active + (event.key === 'ArrowLeft' ? -1 : 1))
       }}>
       {slides.map(({ label, content }, index) => {
-        const position = (index - active + count + middle) % count - middle
+        const position = positionOf(index)
         return <li key={label} data-position={position} aria-hidden={position !== 0}
           style={{ '--position': position } as CSSProperties}>{content}</li>
       })}

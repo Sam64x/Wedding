@@ -329,14 +329,9 @@ export function App() {
         <div className="top-cosmos" aria-hidden="true" />
         <h2 id="dress-title">Дресс-код</h2>
         <p>Будем рады, если в своих образах вы поддержите цветовую палитру нашего торжества.</p>
-        <ul className="dress-palette" aria-label="Цвета дресс-кода">
-          {shades.map(({ name, color }) => <li key={name}>
-            <span className="dress-swatch" style={{ backgroundColor: color }} title={name} />
-            <span className="visually-hidden">{name}</span>
-          </li>)}
-        </ul>
         <Carousel title="Палитра и образы" slides={shades.map(({ name, color, file, men, women }) => ({
           label: name,
+          color,
           content: <article className="color-card">
             <header className="color-card-header">
               <span style={{ backgroundColor: color }} aria-hidden="true" />
