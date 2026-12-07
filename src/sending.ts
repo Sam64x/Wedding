@@ -1,11 +1,29 @@
-import { rsvpEndpoint } from './config/wedding'
+import { rsvpEndpoint, wedding } from './config/wedding'
+import { readLanguage, translations, coupleNames } from './i18n'
 
+const language = readLanguage()
+const copy = translations[language]
 const key = 'rsvp-send:' + location.hash.slice(1)
+const returnUrl = new URL(import.meta.env.BASE_URL, location.origin)
+returnUrl.search = location.search
+returnUrl.hash = 'rsvp'
+const heading = document.querySelector('h1')!
+const returnLink = document.querySelector('a')!
+
+document.documentElement.lang = language
+document.title = copy.sendingTitle
+heading.textContent = copy.sendingStatus
+returnLink.textContent = copy.sendingReturn
+returnLink.href = returnUrl.href
+document.querySelector('.answer i')!.textContent = copy.sendingLabel
+const initials = coupleNames(language, wedding.couple).map(name => Array.from(name ?? '')[0])
+document.querySelector('.crest span')!.textContent = initials.join(' & ')
+document.querySelector('.seal')!.textContent = initials.join('·')
 
 function showReturn() {
   document.body.classList.add('idle')
-  document.querySelector('h1')!.textContent = 'Чтобы отправить ответ, откройте приглашение'
-  document.querySelector('a')!.hidden = false
+  heading.textContent = copy.sendingIdle
+  returnLink.hidden = false
 }
 
 function send() {
@@ -16,7 +34,7 @@ function send() {
     const values = new Map(fields)
     document.getElementById('name')!.textContent = values.get('respondentName') ?? ''
     document.querySelector('.decision')!.textContent = values.get('status') === 'yes'
-      ? 'С радостью приду' : 'К сожалению, не смогу'
+      ? copy.rsvpYes : copy.rsvpNo
     const form = document.createElement('form')
     form.method = 'post'
     form.action = rsvpEndpoint

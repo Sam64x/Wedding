@@ -12,7 +12,7 @@ export type Photo = {
 type WeddingConfig = {
   locale: string
   timeZone: string
-  couple: { firstName: string | null; secondName: string | null }
+  couple: { firstName: string | null; secondName: string | null; firstNameEn?: string; secondNameEn?: string }
   event: { dateTime: string | null; rsvpDeadline: string | null }
   venue: Omit<typeof defaults.venue, 'arrivalInstructions' | 'parkingInstructions'> & {
     arrivalInstructions: string | null

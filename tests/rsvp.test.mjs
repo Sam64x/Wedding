@@ -102,6 +102,16 @@ test('гость приходит один, учитывается один че
   assert.equal(responses[1][7], 1)
 })
 
+test('английская анкета возвращает локализованные подтверждение, ошибку и ссылку', () => {
+  const { post, writes } = fixture()
+  const html = post({ lang: ['en'] })
+  assert.match(html, /<html lang="en">/)
+  assert.match(html, /Thank you! Your RSVP has been saved/)
+  assert.ok(html.includes('href="' + returnUrl + '?lang=en"'))
+  assert.match(post({ lang: ['en'], status: ['invalid'] }), /Please check the form and send your RSVP again/)
+  assert.equal(writes(), 1)
+})
+
 test('несколько сопровождающих, категории и итоговый состав', () => {
   const { post, responses } = fixture({ allowChildren: true })
   assert.match(post({ party: ['with'], companionName: ['  Гость   Второй ', 'Гость Третий'], companionCategory: ['', 'child'] }), success)

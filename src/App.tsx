@@ -5,34 +5,36 @@ import seal from './assets/wax-seal.svg'
 import envelope from './assets/envelope.svg'
 import envelopePocket from './assets/envelope-pocket.svg'
 import heart from './assets/heart.png'
-import { dateFormatter, eventDate, photoUrl, rsvpDeadline, rsvpEndpoint, wedding } from './config/wedding'
+import { eventDate, photoUrl, rsvpDeadline, rsvpEndpoint, wedding } from './config/wedding'
 import type { Photo } from './config/wedding'
 import { Rsvp } from './Rsvp'
 import { Carousel } from './Carousel'
+import { LanguageSwitch, useLanguage } from './Language'
+import { dateFormat } from './i18n'
+import type { Copy, Language } from './i18n'
 
-const names = [wedding.couple.firstName?.trim(), wedding.couple.secondName?.trim()]
-const hasNames = Boolean(names[0] && names[1])
-const dateText = eventDate ? dateFormatter.format(eventDate) : ''
 const shortDate = new Intl.DateTimeFormat('ru-RU', {
   day: '2-digit', month: '2-digit', year: 'numeric', timeZone: wedding.timeZone,
 })
 
-const venuePhotos: (Photo & { thumbnail?: string })[] = [
-  { file: 'crystal-garden-panorama.webp', width: 1680, height: 1120, alt: 'Панорамный зал Crystal Garden со стеклянной крышей и видом на воду' },
-  { file: 'crystal-garden-facade-large.webp', thumbnail: 'crystal-garden-facade.webp', width: 1920, height: 1280, alt: 'Стеклянный фасад и белая пергола в саду' },
-  { file: 'crystal-garden-staircase-large.webp', thumbnail: 'crystal-garden-staircase.jpeg', width: 1641, height: 1095, alt: 'Парадная лестница зала с цветочными гирляндами' },
-  { file: 'crystal-garden-shore-large.webp', thumbnail: 'crystal-garden-shore.webp', width: 1500, height: 999, alt: 'Вид с берега на павильон и площадку у воды' },
-  { file: 'crystal-garden-terrace.webp', width: 1152, height: 768, alt: 'Терраса у воды с белой беседкой в цветах' },
+const hasNames = Boolean(wedding.couple.firstName?.trim() && wedding.couple.secondName?.trim())
+
+const getVenuePhotos = (copy: Copy): (Photo & { thumbnail?: string })[] => [
+  { file: 'crystal-garden-panorama.webp', width: 1680, height: 1120, alt: copy.photoPanorama },
+  { file: 'crystal-garden-facade-large.webp', thumbnail: 'crystal-garden-facade.webp', width: 1920, height: 1280, alt: copy.photoFacade },
+  { file: 'crystal-garden-staircase-large.webp', thumbnail: 'crystal-garden-staircase.jpeg', width: 1641, height: 1095, alt: copy.photoStaircase },
+  { file: 'crystal-garden-shore-large.webp', thumbnail: 'crystal-garden-shore.webp', width: 1500, height: 999, alt: copy.photoShore },
+  { file: 'crystal-garden-terrace.webp', width: 1152, height: 768, alt: copy.photoTerrace },
 ]
 
-const navigation = [
-  { section: 'invitation', label: 'Приглашение' },
-  ...(eventDate ? [{ section: 'date', label: 'Дата' }] : []),
-  { section: 'venue', label: 'Место' },
-  ...(guestProgram.length ? [{ section: 'schedule', label: 'Программа' }] : []),
-  { section: 'dress-code', label: 'Дресс-код' },
-  { section: 'details', label: 'Детали' },
-  { section: 'rsvp', label: 'Ответить' },
+const getNavigation = (copy: Copy) => [
+  { section: 'invitation', label: copy.invitation },
+  ...(eventDate ? [{ section: 'date', label: copy.date }] : []),
+  { section: 'venue', label: copy.venue },
+  ...(guestProgram.length ? [{ section: 'schedule', label: copy.schedule }] : []),
+  { section: 'dress-code', label: copy.dressCode },
+  { section: 'details', label: copy.details },
+  { section: 'rsvp', label: copy.reply },
 ]
 
 function navigateTo(section: string) {
@@ -57,32 +59,37 @@ function SectionLink({ section, children, ...props }: AnchorHTMLAttributes<HTMLA
 }
 
 function Navigation() {
+  const { copy, names } = useLanguage()
+  const navigation = getNavigation(copy)
   const drawer = useRef<HTMLDialogElement>(null)
   return (
     <header className="site-header">
-      <SectionLink className="skip-link button" section="invitation">Перейти к приглашению</SectionLink>
+      <SectionLink className="skip-link button" section="invitation">{copy.skip}</SectionLink>
       <div className="header-inner">
-        <SectionLink section="invitation" className="wordmark" aria-label="В начало приглашения">
-          {hasNames ? `${names[0]} & ${names[1]}` : 'Свадьба'}
+        <SectionLink section="invitation" className="wordmark" aria-label={copy.backToTop}>
+          {hasNames ? `${names[0]} & ${names[1]}` : copy.wedding}
         </SectionLink>
-        <nav className="nav-inline" aria-label="Разделы приглашения">
+        <nav className="nav-inline" aria-label={copy.navigation}>
           {navigation.map(({ section, label }) => <SectionLink section={section} key={section}>{label}</SectionLink>)}
         </nav>
-        <button className="menu-toggle" type="button" aria-haspopup="dialog" aria-controls="menu"
-          onClick={(event) => {
-            event.currentTarget.focus({ preventScroll: true })
-            drawer.current?.showModal()
-          }}><span className="menu-icon" aria-hidden="true" />Меню</button>
+        <div className="header-controls">
+          <LanguageSwitch />
+          <button className="menu-toggle" type="button" aria-haspopup="dialog" aria-controls="menu"
+            onClick={(event) => {
+              event.currentTarget.focus({ preventScroll: true })
+              drawer.current?.showModal()
+            }}><span className="menu-icon" aria-hidden="true" />{copy.menu}</button>
+        </div>
       </div>
       <dialog ref={drawer} id="menu" className="drawer" aria-labelledby="menu-title" onClick={(event) => {
         if (event.target === event.currentTarget) drawer.current?.close()
       }}>
         <div className="drawer-content">
           <div className="drawer-top">
-            <h2 id="menu-title">Приглашение</h2>
-            <button type="button" className="menu-close" autoFocus aria-label="Закрыть меню" onClick={() => drawer.current?.close()}>×</button>
+            <h2 id="menu-title">{copy.invitation}</h2>
+            <button type="button" className="menu-close" autoFocus aria-label={copy.closeMenu} onClick={() => drawer.current?.close()}>×</button>
           </div>
-          <nav aria-label="Разделы приглашения">
+          <nav aria-label={copy.navigation}>
             {navigation.map(({ section, label }) => <a href={`#${section}`} key={section} onClick={(event) => {
               if (!isSimpleClick(event)) return
               event.preventDefault()
@@ -98,13 +105,14 @@ function Navigation() {
 }
 
 function Envelope() {
+  const { copy, names } = useLanguage()
   const initials = names.map((name) => Array.from(name ?? '')[0]).join('')
   return (
     <span className="envelope" aria-hidden="true">
       <span className="envelope-back" />
       <span className="envelope-letter">
         <span className="divider" />
-        <em>Приглашение</em>
+        <em>{copy.invitation}</em>
       </span>
       <img className="envelope-pocket" src={envelopePocket} width="760" height="490" alt="" draggable="false" />
       <img className="envelope-flap" src={envelope} width="760" height="490" alt="" draggable="false" />
@@ -117,6 +125,7 @@ function Envelope() {
 }
 
 function Cover({ onOpen }: { onOpen: () => void }) {
+  const { copy, names } = useLanguage()
   const [opening, setOpening] = useState(false)
 
   function open() {
@@ -130,16 +139,17 @@ function Cover({ onOpen }: { onOpen: () => void }) {
       if (event.target === event.currentTarget && opening) onOpen()
     }}>
       <div className="cover-frame">
+        <LanguageSwitch className="cover-languages" />
         <span className="botanical cover-leaves" aria-hidden="true" />
         <div className="cover-copy">
-          <p className="eyebrow">Свадебное приглашение</p>
+          <p className="eyebrow">{copy.weddingInvitation}</p>
           <h1 id="cover-title">
-            {hasNames ? <>{names[0]} <i>&amp;</i> {names[1]}</> : 'Приглашаем на свадьбу'}
+            {hasNames ? <>{names[0]} <i>&amp;</i> {names[1]}</> : copy.youreInvited}
           </h1>
         </div>
         <button type="button" className="cover-open" aria-disabled={opening || undefined} onClick={open}>
           <Envelope />
-          <span className="button button-primary">Открыть приглашение</span>
+          <span className="button button-primary">{copy.openInvitation}</span>
         </button>
       </div>
     </main>
@@ -151,17 +161,19 @@ function Heart({ className }: { className: string }) {
 }
 
 function WeddingCalendar({ date }: { date: Date }) {
+  const { language, copy } = useLanguage()
+  const dateText = dateFormat(language, wedding.timeZone).format(date)
   const isoDay = new Intl.DateTimeFormat('sv-SE', {
     day: '2-digit', month: '2-digit', year: 'numeric', timeZone: wedding.timeZone,
   }).format(date)
   const localDay = new Date(`${isoDay}T00:00:00Z`)
   const weddingWeekday = (localDay.getUTCDay() + 6) % 7
-  const month = new Intl.DateTimeFormat(wedding.locale, { month: 'long', timeZone: 'UTC' }).format(localDay)
-  const weekdays = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс']
+  const month = new Intl.DateTimeFormat(language, { month: 'long', timeZone: 'UTC' }).format(localDay)
+  const weekdays = language === 'ru' ? ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'] : ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 
   return <section className="wedding-calendar" id="date" aria-labelledby="calendar-title" tabIndex={-1}>
-    <h2 id="calendar-title">{"2027 " + month}</h2>
-    <table aria-label={`Неделя свадьбы. ${dateText}`}>
+    <h2 id="calendar-title">{language === 'ru' ? localDay.getUTCFullYear() + ' ' + month : month + ' ' + localDay.getUTCFullYear()}</h2>
+    <table aria-label={`${copy.weddingWeek} ${dateText}`}>
       <thead><tr>{weekdays.map((day) => <th scope="col" key={day}>{day}</th>)}</tr></thead>
       <tbody><tr>{weekdays.map((day, index) => {
         const calendarDay = new Date(localDay)
@@ -176,12 +188,16 @@ function WeddingCalendar({ date }: { date: Date }) {
   </section>
 }
 
-const timeLabels = [
-  ['день', 'дня', 'дней'], ['час', 'часа', 'часов'], ['минута', 'минуты', 'минут'], ['секунда', 'секунды', 'секунд'],
-]
-const plural = new Intl.PluralRules('ru')
+const plurals = { ru: new Intl.PluralRules('ru'), en: new Intl.PluralRules('en') }
+const timeLabels: Record<Language, string[][]> = {
+  ru: [
+    ['день', 'дня', 'дней'], ['час', 'часа', 'часов'], ['минута', 'минуты', 'минут'], ['секунда', 'секунды', 'секунд'],
+  ],
+  en: [['day', 'days', 'days'], ['hour', 'hours', 'hours'], ['minute', 'minutes', 'minutes'], ['second', 'seconds', 'seconds']],
+}
 
 function Countdown({ date }: { date: Date }) {
+  const { language, copy } = useLanguage()
   const [now, setNow] = useState(Date.now)
   useEffect(() => {
     if (date.getTime() <= Date.now()) return
@@ -198,24 +214,26 @@ function Countdown({ date }: { date: Date }) {
   if (!seconds) return null
   return <section className="countdown-section section" id="countdown" aria-labelledby="countdown-title" tabIndex={-1}>
     <div className="top-cosmos" aria-hidden="true" />
-    <h2 id="countdown-title">До свадьбы осталось</h2>
+    <h2 id="countdown-title">{copy.countdown}</h2>
     <dl className="countdown">
       {units.map((unit, index) => {
-        const group = plural.select(unit)
-        return <div key={index}><dt>{timeLabels[index][group === 'one' ? 0 : group === 'few' ? 1 : 2]}</dt><dd>{String(unit).padStart(2, '0')}</dd></div>
+        const group = plurals[language].select(unit)
+        return <div key={index}><dt>{timeLabels[language][index][group === 'one' ? 0 : group === 'few' ? 1 : 2]}</dt><dd>{String(unit).padStart(2, '0')}</dd></div>
       })}
     </dl>
   </section>
 }
 
 function VenueGallery() {
+  const { copy } = useLanguage()
+  const venuePhotos = getVenuePhotos(copy)
   const [active, setActive] = useState(0)
   const start = useRef<{ x: number; y: number } | null>(null)
   const swiped = useRef(false)
   const count = venuePhotos.length
   const move = (step: number) => setActive(index => (index + step + count) % count)
 
-  return <div className="venue-photos" role="group" aria-label="Фотографии Crystal Garden"
+  return <div className="venue-photos" role="group" aria-label={copy.venuePhotos}
     onTouchStart={({ touches }) => {
       swiped.current = false
       start.current = touches.length === 1 ? { x: touches[0].clientX, y: touches[0].clientY } : null
@@ -251,7 +269,7 @@ function VenueGallery() {
       {Array.from({ length: count - 1 }, (_, slot) => {
         const index = (active + slot + 1) % count
         const photo = venuePhotos[index]
-        return <button type="button" key={slot} aria-label={'Показать фото: ' + photo.alt} onClick={() => setActive(index)}>
+        return <button type="button" key={slot} aria-label={copy.showPhoto + photo.alt} onClick={() => setActive(index)}>
           <img src={photoUrl(photo.thumbnail ?? photo.file)} alt="" loading="lazy" draggable={false} />
         </button>
       })}
@@ -259,15 +277,17 @@ function VenueGallery() {
   </div>
 }
 
-const shades = [
-  { name: 'Бордовый', color: wedding.palette.burgundy, file: 'burgundy', men: 'Бордовый пиджак', women: 'Бордовое платье' },
-  { name: 'Пыльная роза', color: wedding.palette.wine, file: 'dusty-rose', men: 'Костюм оттенка пыльной розы', women: 'Платье оттенка пыльной розы' },
-  { name: 'Нежно-розовый', color: wedding.palette.rose, file: 'blush', men: 'Нежно-розовый пиджак', women: 'Нежно-розовое платье' },
-  { name: 'Оливковый', color: wedding.palette.forest, file: 'olive', men: 'Оливковый костюм', women: 'Оливковое платье' },
-  { name: 'Слоновая кость', color: wedding.palette.ivory, file: 'ivory', men: 'Костюм цвета слоновой кости', women: 'Топ и брюки цвета слоновой кости' },
+const getShades = (copy: Copy) => [
+  { name: copy.burgundy, color: wedding.palette.burgundy, file: 'burgundy', men: copy.burgundyMen, women: copy.burgundyWomen },
+  { name: copy.dustyRose, color: wedding.palette.wine, file: 'dusty-rose', men: copy.dustyRoseMen, women: copy.dustyRoseWomen },
+  { name: copy.blush, color: wedding.palette.rose, file: 'blush', men: copy.blushMen, women: copy.blushWomen },
+  { name: copy.olive, color: wedding.palette.forest, file: 'olive', men: copy.oliveMen, women: copy.oliveWomen },
+  { name: copy.ivory, color: wedding.palette.ivory, file: 'ivory', men: copy.ivoryMen, women: copy.ivoryWomen },
 ]
 
 export function App() {
+  const { language, copy, names } = useLanguage()
+  const dateText = eventDate ? dateFormat(language, wedding.timeZone).format(eventDate) : ''
   const [opened, setOpened] = useState(false)
   useLayoutEffect(() => {
     if (!opened) return
@@ -287,10 +307,10 @@ export function App() {
       <section className="invitation section" id="invitation" aria-labelledby="invitation-title" tabIndex={-1}>
         <div className="invitation-copy">
           <span className="stitched-corners" aria-hidden="true"><span /><span /><span /><span /></span>
-          <h1 id="invitation-title">Дорогие наши<br />родные и друзья!</h1>
-          <p>В нашей жизни наступает особенный день. Мы приглашаем вас разделить с нами свадебное торжество{eventDate ? ', которое состоится' : '.'}</p>
-          {detailsMissing && <p className="configuration-note">Некоторые детали приглашения ещё уточняются.</p>}
-          {eventDate && <time className="invitation-date" dateTime={eventDate.toISOString()}>{shortDate.format(eventDate)}</time>}
+          <h1 id="invitation-title">{copy.greetingFirst}<br />{copy.greetingSecond}</h1>
+          <p>{copy.inviteBody}{eventDate ? copy.inviteDateSuffix : '.'}</p>
+          {detailsMissing && <p className="configuration-note">{copy.detailsPending}</p>}
+          {eventDate && <time className="invitation-date" dateTime={eventDate.toISOString()}>{language === 'ru' ? shortDate.format(eventDate) : dateText}</time>}
         </div>
         {eventDate && <WeddingCalendar date={eventDate} />}
       </section>
@@ -298,28 +318,28 @@ export function App() {
         <div className="top-cosmos" aria-hidden="true" />
         <div className="venue-inner">
           <div className="venue-heading">
-            <h2 id="venue-title">Место нашей встречи</h2>
+            <h2 id="venue-title">{copy.venueTitle}</h2>
           </div>
           <div className="venue-info">
             <h3>{wedding.venue.name}</h3>
-            <p className="venue-address">{wedding.venue.address}</p>
-            <p>{wedding.venue.description}</p>
+            <p className="venue-address">{language === 'ru' ? wedding.venue.address : copy.venueAddress}</p>
+            <p>{language === 'ru' ? wedding.venue.description : copy.venueDescription}</p>
             {wedding.venue.arrivalInstructions && <p>{wedding.venue.arrivalInstructions}</p>}
             {wedding.venue.parkingInstructions && <p>{wedding.venue.parkingInstructions}</p>}
-            <a className="button button-outline" href={wedding.venue.mapUrl} rel="noreferrer" target="_blank">Открыть карту</a>
+            <a className="button button-outline" href={wedding.venue.mapUrl} rel="noreferrer" target="_blank">{copy.openMap}</a>
           </div>
           <VenueGallery />
         </div>
       </section>
       {guestProgram.length > 0 && <section className="schedule section floral-paper" id="schedule" aria-labelledby="schedule-title" tabIndex={-1}>
         <div className="schedule-sheet">
-          <h2 id="schedule-title">Программа дня</h2>
+          <h2 id="schedule-title">{copy.scheduleTitle}</h2>
           <ol className="timeline">
             {guestProgram.map(({ time, title, description }) => <li key={time}>
               <div className="route-stop">
                 <time dateTime={time}>{time}</time>
-                <h3>{title}</h3>
-                <p>{description}</p>
+                <h3>{title[language]}</h3>
+                <p>{description[language]}</p>
               </div>
             </li>)}
           </ol>
@@ -327,9 +347,9 @@ export function App() {
       </section>}
       <section className="dress-code section" id="dress-code" aria-labelledby="dress-title" tabIndex={-1}>
         <div className="top-cosmos" aria-hidden="true" />
-        <h2 id="dress-title">Дресс-код</h2>
-        <p>Будем рады, если в своих образах вы поддержите цветовую палитру нашего торжества.</p>
-        <Carousel title="Палитра и образы" slides={shades.map(({ name, color, file, men, women }) => ({
+        <h2 id="dress-title">{copy.dressCode}</h2>
+        <p>{copy.dressIntro}</p>
+        <Carousel title={copy.paletteAndOutfits} slides={getShades(copy).map(({ name, color, file, men, women }) => ({
           label: name,
           color,
           content: <article className="color-card">
@@ -347,24 +367,24 @@ export function App() {
         }))} />
       </section>
       <section className="details section floral-paper" id="details" aria-labelledby="details-title" tabIndex={-1}>
-        <h2 id="details-title">Детали</h2>
+        <h2 id="details-title">{copy.details}</h2>
         <div className="detail-cards">
           <article className="detail-card detail-card--atmosphere">
-            <h3>Атмосфера</h3>
-            <p>От всего сердца просим вас воздержаться от криков «Горько» и сохранить атмосферу семейного праздника.</p>
+            <h3>{copy.atmosphere}</h3>
+            <p>{copy.atmosphereBody}</p>
           </article>
           <article className="detail-card detail-card--flowers">
-            <h3>Цветы</h3>
-            <p>Пожалуйста, не дарите нам живые цветы. Мы не успеем насладиться их красотой до отъезда в свадебное путешествие.</p>
+            <h3>{copy.flowers}</h3>
+            <p>{copy.flowersBody}</p>
           </article>
           <article className="detail-card detail-card--little-guests" id="little-guests" aria-labelledby="little-guests-title" tabIndex={-1}>
-            <h3 id="little-guests-title">Маленькие гости</h3>
-            <p>Мы будем рады видеть на свадьбе и маленьких гостей. Если вы придёте с детьми, пожалуйста, укажите их имена в анкете. Так мы сможем всё подготовить к их приходу.</p>
+            <h3 id="little-guests-title">{copy.littleGuests}</h3>
+            <p>{copy.littleGuestsBody}</p>
           </article>
           <article className="detail-card detail-card--rsvp">
-            <h3>Анкета</h3>
-            <p>Просим подтвердить ваше присутствие до 29 апреля 2027 года.</p>
-            <SectionLink section="rsvp" className="button button-primary detail-cta">АНКЕТА</SectionLink>
+            <h3>{copy.questionnaire}</h3>
+            <p>{copy.questionnaireDeadline}</p>
+            <SectionLink section="rsvp" className="button button-primary detail-cta">{copy.questionnaireButton}</SectionLink>
           </article>
 
         </div>
@@ -374,8 +394,8 @@ export function App() {
       {eventDate && <Countdown date={eventDate} />}
       <section className="farewell section" id="farewell" aria-labelledby="farewell-title" tabIndex={-1}>
         <div className="farewell-letter">
-          <h2 id="farewell-title">Ждём встречи!</h2>
-          <p className="farewell-signature">С любовью, <span>Сёма и Софа</span></p>
+          <h2 id="farewell-title">{copy.farewell}</h2>
+          <p className="farewell-signature">{copy.withLove} <span>{copy.signature}</span></p>
           <div className="farewell-flourish" aria-hidden="true"><Heart className="signature-heart" /></div>
         </div>
       </section>
@@ -383,7 +403,7 @@ export function App() {
     </main>
     <footer className="footer">
       <span className="divider" aria-hidden="true" />
-      <SectionLink section="invitation">{hasNames ? names.join(' & ') : 'До встречи!'}</SectionLink>
+      <SectionLink section="invitation">{hasNames ? names.join(' & ') : copy.seeYou}</SectionLink>
       {eventDate && <time dateTime={eventDate.toISOString()}>{dateText}</time>}
     </footer>
   </>

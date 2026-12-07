@@ -1,25 +1,28 @@
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { rsvpDeadline, rsvpEndpoint, wedding } from './config/wedding'
-import { commentLimit, nameLimit, validateNames } from './rsvp-validation'
-import type { Category, Companion, Status } from './rsvp-validation'
+import { commentLimit, nameLimit, nameProblems } from './rsvp-validation'
+import type { Category, Companion, NameProblem, Status } from './rsvp-validation'
 import floralHeader from './assets/rsvp-floral-header.svg'
 import flowerIcon from './assets/rsvp-flower.svg'
 import heartIcon from './assets/rsvp-heart.svg'
+import { useLanguage } from './Language'
+import type { Copy } from './i18n'
 
-const statuses: { value: Status; label: string }[] = [
-  { value: 'yes', label: 'С радостью приду' },
-  { value: 'no', label: 'К сожалению, не смогу' },
+const getStatuses = (copy: Copy): { value: Status; label: string }[] => [
+  { value: 'yes', label: copy.rsvpYes },
+  { value: 'no', label: copy.rsvpNo },
 ]
 
-const drinks = [
-  { value: 'wine', label: 'Вино' },
-  { value: 'champagne', label: 'Шампанское' },
-  { value: 'spirits', label: 'Крепкие напитки' },
-  { value: 'non-alcoholic', label: 'Безалкогольные напитки' },
+const getDrinks = (copy: Copy) => [
+  { value: 'wine', label: copy.wine },
+  { value: 'champagne', label: copy.champagne },
+  { value: 'spirits', label: copy.spirits },
+  { value: 'non-alcoholic', label: copy.alcoholFree },
 ]
 
 export function Rsvp() {
+  const { copy, names } = useLanguage()
   const [closed, setClosed] = useState(() => Boolean(rsvpDeadline && Date.now() > rsvpDeadline.getTime()))
 
   useEffect(() => {
@@ -44,8 +47,8 @@ export function Rsvp() {
 
   const enabled = Boolean(rsvpEndpoint && rsvpDeadline && !closed)
   let note = ''
-  if (closed) note = 'Срок приёма ответов завершился.'
-  else if (!rsvpEndpoint || !rsvpDeadline) note = 'Приём ответов пока закрыт.'
+  if (closed) note = copy.rsvpClosed
+  else if (!rsvpEndpoint || !rsvpDeadline) note = copy.rsvpUnavailable
 
   return (
     <section className="rsvp section" id="rsvp" aria-labelledby="rsvp-title" tabIndex={-1}>
@@ -53,10 +56,10 @@ export function Rsvp() {
         <header className="letter-head">
           <div className="letter-crest" aria-hidden="true">
             <img src={floralHeader} alt="" width={320} height={66} />
-            <span className="letter-monogram">С &amp; С</span>
+            <span className="letter-monogram">{names.map(name => Array.from(name ?? '')[0]).join(' & ')}</span>
           </div>
-          <h2 id="rsvp-title">Ваш ответ</h2>
-          <p>Будем счастливы разделить с вами этот особенный день</p>
+          <h2 id="rsvp-title">{copy.rsvpTitle}</h2>
+          <p>{copy.rsvpSubtitle}</p>
         </header>
         {enabled || import.meta.env.DEV
           ? <RsvpForm enabled={enabled} note={note} />
@@ -67,6 +70,7 @@ export function Rsvp() {
 }
 
 function RsvpForm({ enabled, note }: { enabled: boolean; note: string }) {
+  const { language, copy } = useLanguage()
   const [status, setStatus] = useState<Status | ''>('')
   const [respondent, setRespondent] = useState('')
   const params = new URLSearchParams(location.search)
@@ -79,14 +83,14 @@ function RsvpForm({ enabled, note }: { enabled: boolean; note: string }) {
   const [companions, setCompanions] = useState(() => Array.from({ length: limit }, (_, index) => ({
     id: index + 1, name: '', category: '' as Category,
   })))
-  const [errors, setErrors] = useState<string[]>([])
-  const [submitError, setSubmitError] = useState('')
+  const [errors, setErrors] = useState<(NameProblem | '')[]>([])
+  const [submitError, setSubmitError] = useState(false)
   const requestId = useRef<HTMLInputElement>(null)
   const showCompanions = status === 'yes'
 
   function resetRequestId() {
     if (requestId.current) requestId.current.value = ''
-    setSubmitError('')
+    setSubmitError(false)
   }
 
   function selectStatus(value: Status) {
@@ -101,13 +105,13 @@ function RsvpForm({ enabled, note }: { enabled: boolean; note: string }) {
   }
 
   function submit(event: FormEvent<HTMLFormElement>) {
-    setSubmitError('')
+    setSubmitError(false)
     const activeCompanions = showCompanions ? companions.slice(0, count) : []
-    const problems = validateNames(respondent, activeCompanions)
+    const problems = nameProblems(respondent, activeCompanions)
     const firstError = problems.findIndex(Boolean)
     if (!enabled || !rsvpDeadline || Date.now() > rsvpDeadline.getTime() || !requestId.current) {
       event.preventDefault()
-      setSubmitError('Приём ответов закрыт. Пожалуйста, свяжитесь с организатором.')
+      setSubmitError(true)
     } else if (firstError >= 0) {
       event.preventDefault()
       setErrors(problems)
@@ -120,7 +124,11 @@ function RsvpForm({ enabled, note }: { enabled: boolean; note: string }) {
       const fields = Array.from(new FormData(event.currentTarget).entries())
       try {
         sessionStorage.setItem('rsvp-send:' + key, JSON.stringify(fields))
-        location.assign(import.meta.env.BASE_URL + 'sending.html#' + key)
+        const sendingUrl = new URL(import.meta.env.BASE_URL + 'sending.html', location.origin)
+        sendingUrl.search = location.search
+        sendingUrl.searchParams.set('lang', language)
+        sendingUrl.hash = key
+        location.assign(sendingUrl)
       } catch {
         event.currentTarget.submit()
       }
@@ -130,22 +138,23 @@ function RsvpForm({ enabled, note }: { enabled: boolean; note: string }) {
   return (
     <form className="rsvp-form" action={enabled ? rsvpEndpoint ?? undefined : undefined}
       method="post" encType="application/x-www-form-urlencoded" onChange={resetRequestId} onSubmit={submit}>
+      {language === 'en' && <input type="hidden" name="lang" value="en" />}
       {invite && <input type="hidden" name="invite" value={invite} />}
       <input type="hidden" name="party" value={count ? 'with' : 'solo'} />
       {note && <p className="form-notice">{note}</p>}
       <input type="hidden" name="requestId" ref={requestId} />
       <div className="field">
-        <label htmlFor="respondent">Имя и фамилия</label>
-        <input id="respondent" type="text" name="respondentName" autoComplete="name" placeholder="Как к вам обращаться?" required
+        <label htmlFor="respondent">{copy.fullName}</label>
+        <input id="respondent" type="text" name="respondentName" autoComplete="name" placeholder={copy.namePlaceholder} required
           minLength={2} maxLength={nameLimit} value={respondent} aria-invalid={Boolean(errors[0])}
           aria-describedby={errors[0] ? 'respondent-error' : undefined}
           onChange={(event) => { setRespondent(event.target.value); setErrors([]) }} />
-        {errors[0] && <span className="field-error" id="respondent-error">{errors[0]}</span>}
+        {errors[0] && <span className="field-error" id="respondent-error">{copy[errors[0]]}</span>}
       </div>
       <fieldset>
-        <legend>Сможете ли вы разделить с нами этот день?</legend>
+        <legend>{copy.attending}</legend>
         <div className="choices">
-          {statuses.map(({ value, label }) => <label className="choice" key={value}>
+          {getStatuses(copy).map(({ value, label }) => <label className="choice" key={value}>
             <img src={value === 'yes' ? flowerIcon : heartIcon} alt="" width={40} height={40} />
             {label}
             <input type="radio" name="status" value={value} checked={status === value} onChange={() => selectStatus(value)} required />
@@ -154,48 +163,52 @@ function RsvpForm({ enabled, note }: { enabled: boolean; note: string }) {
       </fieldset>
       <div className="guest-reveal" data-open={showCompanions} inert={!showCompanions}>
         <div><fieldset disabled={!showCompanions} className="guest-section">
-          <legend>Кто ещё разделит с нами этот день?</legend>
+          <legend>{copy.companions}</legend>
           <div className="guest-count">{Array.from({ length: limit + 1 }).map((_, n) =>
             <label key={n}><input type="radio" name="guestCount" checked={count === n}
               onChange={() => { previousCount.current = count; setCount(n); setErrors([]) }} value={n} /><span>{n ? '+' + n : '0'}</span></label>
           )}</div>
-          <p aria-live="polite">Вместе с вами — {count + 1} {['гость', 'гостя', 'гостя', 'гостя', 'гостей'][count]}</p>
+          <p aria-live="polite">{language === 'ru'
+            ? 'Вместе с вами — ' + (count + 1) + ' ' + ['гость', 'гостя', 'гостя', 'гостя', 'гостей'][count]
+            : (count + 1) + (count ? ' guests' : ' guest') + ' including you'}</p>
         {companions.map((companion, index) => {
           const field = `companion-${companion.id}`
           const error = errors[index + 1]
           return <div key={companion.id} className="guest-reveal" data-open={index < count} style={{ transitionDelay: index < count ? Math.max(0, index - previousCount.current) * 60 + 'ms' : '0ms' }} inert={index >= count}><div><fieldset disabled={index >= count} className="place-card">
             <div className="field">
-              <label htmlFor={field}>Гость №{index + 2} · Сопровождающий</label>
-              <input id={field} placeholder="Имя и фамилия" type="text" name="companionName" minLength={2} maxLength={nameLimit} required
+              <label htmlFor={field}>{copy.guest} {index + 2} · {copy.companionLabel}</label>
+              <input id={field} placeholder={copy.fullName} type="text" name="companionName" minLength={2} maxLength={nameLimit} required
                 value={companion.name} aria-invalid={Boolean(error)} aria-describedby={error ? `${field}-error` : undefined}
                 onChange={(event) => updateCompanion(companion.id, { name: event.target.value })} />
-              {error && <span className="field-error" id={`${field}-error`}>{error}</span>}
+              {error && <span className="field-error" id={`${field}-error`}>{copy[error]}</span>}
             </div>
             {wedding.rsvp.allowChildren && <div className="field">
-              <label htmlFor={`${field}-category`}>Категория <span>(необязательно)</span></label>
+              <label htmlFor={`${field}-category`}>{copy.guestCategory} <span>{copy.optional}</span></label>
               <select id={`${field}-category`} name="companionCategory" value={companion.category}
                 onChange={(event) => updateCompanion(companion.id, { category: event.target.value as Category })}>
-                <option value="">Не указана</option><option value="adult">Взрослый</option><option value="child">Ребёнок</option>
+                <option value="">{copy.unspecified}</option><option value="adult">{copy.adult}</option><option value="child">{copy.child}</option>
               </select>
             </div>}
           </fieldset></div></div>
         })}
-          <p className="seat-summary">Для вас {count + 1} {['место', 'места', 'места', 'места', 'мест'][count]} за праздничным столом</p>
+          <p className="seat-summary">{language === 'ru'
+            ? 'Для вас ' + (count + 1) + ' ' + ['место', 'места', 'места', 'места', 'мест'][count] + ' за праздничным столом'
+            : (count + 1) + (count ? ' places' : ' place') + ' reserved for your party'}</p>
         </fieldset></div>
       </div>
       {status === 'yes' && <div className="rsvp-preferences">
         <div className="field">
-          <label htmlFor="menu-preference">Предпочтения по меню <span>(по желанию)</span></label>
+          <label htmlFor="menu-preference">{copy.mealPreference} <span>{copy.ifYouLike}</span></label>
           <select id="menu-preference" name="menuPreference" defaultValue="">
-            <option value="">Не выбрано</option>
-            <option value="meat">Мясное</option>
-            <option value="vegetarian">Вегетарианское</option>
+            <option value="">{copy.noPreference}</option>
+            <option value="meat">{copy.meat}</option>
+            <option value="vegetarian">{copy.vegetarian}</option>
           </select>
         </div>
         <fieldset>
-          <legend>Предпочтения по бару <span>(можно выбрать несколько)</span></legend>
+          <legend>{copy.barPreference} <span>{copy.multipleChoices}</span></legend>
           <div className="choices">
-            {drinks.map(({ value, label }) => <label className="bar-choice" key={value}>
+            {getDrinks(copy).map(({ value, label }) => <label className="bar-choice" key={value}>
               <input type="checkbox" name="barPreference" value={value} />
               {label}
             </label>)}
@@ -203,17 +216,17 @@ function RsvpForm({ enabled, note }: { enabled: boolean; note: string }) {
         </fieldset>
       </div>}
       <div className="field">
-        <label htmlFor="comment">Несколько слов для нас <span>(по желанию)</span></label>
-        <textarea id="comment" name="comment" rows={3} placeholder="Пожелания, комментарии или важные детали..." value={comment} onChange={event => setComment(event.target.value)} maxLength={commentLimit} aria-describedby="comment-limit" />
+        <label htmlFor="comment">{copy.comment} <span>{copy.ifYouLike}</span></label>
+        <textarea id="comment" name="comment" rows={3} placeholder={copy.commentPlaceholder} value={comment} onChange={event => setComment(event.target.value)} maxLength={commentLimit} aria-describedby="comment-limit" />
         <small id="comment-limit">{comment.length} / {commentLimit}</small>
       </div>
-      {submitError && <p className="form-notice" role="alert">{submitError}</p>}
+      {submitError && <p className="form-notice" role="alert">{copy.rsvpSubmitClosed}</p>}
       <button type="submit" className="button button-primary" disabled={!enabled}>
         <svg aria-hidden="true" width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.6}>
           <rect x="3" y="5" width="18" height="14" rx="2" />
           <path d="m4 7 8 6 8-6" />
         </svg>
-        Отправить ответ
+        {copy.sendReply}
       </button>
     </form>
   )

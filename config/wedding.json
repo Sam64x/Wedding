@@ -1,7 +1,9 @@
 {
   "couple": {
     "firstName": "Семён",
-    "secondName": "Софья"
+    "secondName": "Софья",
+    "firstNameEn": "Semyon",
+    "secondNameEn": "Sofia"
   },
   "event": {
     "dateTime": "2027-07-29T15:00+03:00",
