@@ -117,7 +117,7 @@ body:has(.cover) { overflow: hidden; }
 .cover-opening { background: transparent; }
 body:has(.cover-opening) { background: var(--paper) var(--color-surface); }
 
-.invitation-entering :is(.site-header, main > section:not(.childhood), .footer, .album-edge, .album-note) {
+.invitation-entering :is(.site-header, main > section:not(.childhood), .footer, .album-edge, .album-note, .album-announcement) {
   animation: stationery-surround var(--opening-duration) both;
 }
 @keyframes stationery-surround {
@@ -239,7 +239,27 @@ body:has(.cover-opening) { background: var(--paper) var(--color-surface); }
 .album-photo:nth-child(2) figure { transform: translateY(3%) rotate(6deg); }
 .album-photo figcaption { padding: .35em 0; font: italic 500 clamp(1.2rem, 3.8vw, 2.25rem)/1.1 var(--font-script); }
 .album-photo img { display: block; width: 100%; height: auto; }
+.album-cutout { position: relative; z-index: 3; display: grid; justify-items: center; }
+.album-cutout-pair { position: relative; width: min(94%, 56svh, 33rem); aspect-ratio: 1313 / 1169; }
+.album-cutout-pair img { position: absolute; bottom: 0; height: auto; }
+.cutout-groom { right: 0; width: calc(100% * 713 / 1313); }
+.cutout-bride { left: 0; width: calc(100% * 930 / 1313); }
+.childhood:lang(en) { --font-script: 'Great Vibes', cursive; }
+.childhood:lang(en) .album-note p { font-family: var(--font-script); font-size: clamp(1.2rem, 2.3vw, 1.6rem); }
+.album-photo:lang(en) figcaption { font-size: clamp(1.35rem, 4.2vw, 2.5rem); }
+.album-cutout .album-announcement { grid-area: auto; margin-top: -.95rem; }
+.album-photos:lang(en) { grid-template-columns: 1fr 1.04fr 1fr; }
+.album-announcement:lang(en) strong {
+  max-width: 100%;
+  box-sizing: border-box;
+  font-size: clamp(1.2rem, 3.85vw, 2.75rem);
+  padding: calc(.25em + var(--tile-notch)) .75em .38em;
+  line-height: 1.2;
+  text-wrap: balance;
+}
 .album-decor { position: absolute; inset: 0; pointer-events: none; }
+.album-sparkle { position: absolute; color: var(--album-ink); }
+.album-sparkle svg { display: block; width: 100%; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .album-sticker {
   position: absolute;
   width: var(--size);
@@ -284,11 +304,13 @@ body:has(.cover-opening) { background: var(--paper) var(--color-surface); }
 .album-sticker:nth-child(3) { left: 57%; top: 5%; --size: 11%; --tilt: 31deg; }
 .album-sticker:nth-child(4) { left: 12%; bottom: 1%; --size: 7%; --tilt: 14deg; }
 .album-sticker:nth-child(5) { right: 7%; bottom: 4%; --size: 16%; --tilt: 25deg; }
-.album-sticker:nth-child(6) { right: 26%; bottom: 19%; --size: 10%; --tilt: 17deg; }
+.album-sticker:nth-child(6) { right: 3%; bottom: 39%; --size: 8%; --tilt: 17deg; }
 .album-sticker:nth-child(7) { right: 2%; top: 0; --size: 6%; --tilt: -27deg; }
 .album-note { position: relative; z-index: 1; width: fit-content; margin: clamp(2rem, 5vh, 4rem) auto 0; }
 #childhood-title { width: fit-content; margin: 0 auto; font: 500 clamp(1.9rem, 4.4vw, 3rem)/1 var(--font-script); }
 #childhood-title svg { display: block; width: 100%; height: .17em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+#childhood-title:lang(en) { font-size: clamp(2.15rem, 5vw, 3.4rem); }
+#childhood-title:lang(en) svg { margin-top: -.04em; }
 .album-note p { margin: .4em 0 0; color: #68615e; font-size: clamp(.85rem, 1.8vw, 1.15rem); }
 
 @media (max-width: 38rem) {
@@ -299,7 +321,7 @@ body:has(.cover-opening) { background: var(--paper) var(--color-surface); }
   .album-announcement strong { padding-inline: .36em; }
   .album-sticker:nth-child(1) { top: 9%; }
   .album-sticker:nth-child(3) { left: 59%; top: 2%; }
-  .album-sticker:nth-child(6) { bottom: 30%; }
+  .album-sticker:nth-child(6) { right: 0; bottom: 36%; --size: 7%; }
   .album-sticker:nth-child(7) { top: 10%; right: 2%; --size: 8%; }
 }
 

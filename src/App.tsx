@@ -172,26 +172,43 @@ function AlbumDoodle({ flower, index }: { flower: boolean; index: number }) {
   </svg>
 }
 
+const albumSparkles = [
+  ['diamond', 3, 38, 21], ['dot', 6, 34, 4], ['dot', 1, 44, 3],
+  ['star', 32, 13, 19], ['dot', 35, 10, 4], ['rays', 44, 4, 13],
+  ['dot', 74, 14, 5], ['diamond', 81, 19, 23], ['dot', 84, 16, 3],
+  ['rays', 95, 39, 19], ['dot', 91, 44, 5], ['diamond', 97, 60, 12],
+  ['star', 70, 91, 16], ['dot', 73, 87, 4], ['dot', 75, 96, 3],
+  ['rays', 24, 76, 17], ['dot', 19, 71, 4], ['diamond', 7, 68, 13],
+] as const
+
 function ChildhoodAlbum({ onArranged, opening }: { onArranged: () => void; opening: boolean }) {
+  const cutout = new URLSearchParams(location.search).get('album') !== 'polaroid'
   const { language } = useLanguage()
   const album = useRef<HTMLElement>(null)
   const ru = language === 'ru'
   useLayoutEffect(() => {
     if (!opening || !album.current) return
     const pieces = Array.from(album.current.querySelectorAll<HTMLElement>('[data-piece]'))
-    const animations = pieces.map((piece, index) => {
+    const animations = pieces.map(piece => {
       const rect = piece.getBoundingClientRect()
       const x = window.innerWidth / 2 - rect.left - rect.width / 2
       const y = window.innerHeight / 2 - rect.top - rect.height / 2
-      const angle = [-7, 5, -12, 9, -18, 12, 16][index % 7]
-      const order = index / (pieces.length - 1)
-      const stack = { transform: `translate(${x}px, ${y}px) rotate(${angle}deg) scale(.93)` }
-      return piece.animate([
-        { ...stack, offset: 0 },
-        { ...stack, offset: .32 + order * .38, easing: 'cubic-bezier(.36,.02,.17,1)' },
-        { transform: 'none', offset: .64 + order * .36 },
-        { transform: 'none' },
-      ], { duration: 5400, fill: 'both' })
+      const decoration = Boolean(piece.closest('.album-decor'))
+      const bend = (Math.random() < .5 ? -1 : 1) * (.22 + Math.random() * .55)
+      const angle = (Math.random() - .5) * (decoration ? 180 : 32)
+      const start = .26 + Math.random() * .18
+      const travel = .31 + Math.random() * .24
+      const flight = Array.from({ length: 19 }, (_, step) => {
+        const time = step / 18
+        const t = time * time * (3 - 2 * time)
+        const arc = 4 * t * (1 - t) * bend
+        const dx = x * (1 - t) - y * arc
+        const dy = y * (1 - t) + x * arc
+        return { offset: start + travel * time,
+          transform: `translate(${dx}px, ${dy}px) rotate(${angle * (1 - t)}deg) scale(${1 - (decoration ? .55 : .07) * (1 - t)})` }
+      })
+      return piece.animate([{ ...flight[0], offset: 0 }, ...flight, { offset: 1, transform: 'none' }],
+        { duration: 5400, fill: 'both' })
     })
     animations[0].onfinish = onArranged
     return () => animations.forEach(animation => animation.cancel())
@@ -204,8 +221,11 @@ function ChildhoodAlbum({ onArranged, opening }: { onArranged: () => void; openi
       </filter></defs>
     </svg>
     <div className="album-layout">
-      <div className="album-photos">
-        {[
+      <div className={cutout ? 'album-cutout' : 'album-photos'}>
+        {cutout ? <div className="album-cutout-pair" data-piece>
+          <img className="cutout-groom" src={photoUrl('cutout-groom.webp')} width={713} height={1169} alt={ru ? 'Сёма в детстве' : 'Syoma as a child'} />
+          <img className="cutout-bride" src={photoUrl('cutout-bride.webp')} width={930} height={940} alt={ru ? 'Софа в детстве' : 'Sofa as a child'} />
+        </div> : [
           { file: 'childhood-groom.webp', label: ru ? 'Жених' : 'Groom', alt: ru ? 'Сёма в детстве в парке' : 'Syoma as a child in the park' },
           { file: 'childhood-bride.webp', label: ru ? 'Невеста' : 'Bride', alt: ru ? 'Софа в детстве в красно-золотом платье' : 'Sofa as a child in a red and gold dress' },
         ].map(({ file, label, alt }) =>
@@ -215,11 +235,21 @@ function ChildhoodAlbum({ onArranged, opening }: { onArranged: () => void; openi
               <figcaption>{label}</figcaption>
             </figure>
           </div>)}
-        <div className="album-announcement" data-piece><strong>{ru ? 'Мы женимся!' : 'We’re getting married!'}</strong></div>
+        <div className="album-announcement"><strong>{ru ? 'Мы женимся!' : 'We’re getting married!'}</strong></div>
       </div>
       <div className="album-decor" aria-hidden="true">
         {['flower', 'heart', 'flower', 'heart', 'flower', 'heart', 'heart'].map((shape, index) =>
           <span className="album-sticker" data-piece key={index}><AlbumDoodle flower={shape === 'flower'} index={index} /></span>)}
+        {albumSparkles.map(([shape, x, y, size], i) =>
+          <span className="album-sparkle" data-piece key={`spark-${i}`}
+            style={{ left: `${x}%`, top: `${y}%`, width: `clamp(${size * .68}px, ${size / 8}vw, ${size}px)` }}>
+            <svg viewBox="0 0 24 24" style={{ rotate: `${(i * 17) % 39 - 19}deg` }}>
+              {shape === 'dot' && <circle cx="12" cy="12" r="9" fill="currentColor" />}
+              {shape === 'diamond' && <path d="M12 1Q13 10 21 12Q14 13 12 23Q11 14 3 12Q10 10 12 1Z" />}
+              {shape === 'star' && <path d="m12 2 2.8 6.7 7.2.9-5.3 5.2 1.1 7-6.1-3.5-6.3 3.2 1.5-7L2 9l7.2-.5Z" />}
+              {shape === 'rays' && <path d="m12 2-.4 19M3 11l18 1M6 4l12 15M5 18 18 5" />}
+            </svg>
+          </span>)}
       </div>
       <div className="album-note">
         <h1 id="childhood-title">{ru ? 'Узнали?' : 'Recognize us?'}

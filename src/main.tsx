@@ -13,6 +13,7 @@ const copy = translations[language]
 const names = coupleNames(language, wedding.couple)
 
 void Promise.allSettled([
+  ...(language === 'en' ? [document.fonts.load('1rem "Great Vibes"')] : []),
   document.fonts.load('600 1rem Manrope', `${copy.weddingInvitation} ${copy.openInvitation} RU EN`),
   document.fonts.load('500 1rem "Cormorant Garamond"', names.filter(Boolean).join(' ') || copy.youreInvited),
   document.fonts.load('600 1rem "Cormorant Garamond"', names.map(name => Array.from(name ?? '')[0]).join('')),
