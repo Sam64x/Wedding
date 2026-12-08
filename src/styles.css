@@ -292,13 +292,13 @@ body:has(.cover-opening) { background: var(--paper) var(--color-surface); }
 .album-edge-bottom.album-edge-left { left: -3%; }
 .album-edge-bottom.album-edge-right { right: -3%; }
 .album-edge-bottom.album-edge-right::before { transform: scaleX(-1) rotate(17deg); }
-.album-sticker:nth-child(1) { left: 3%; top: 2%; --size: 14%; --tilt: -12deg; }
-.album-sticker:nth-child(2) { left: 27%; top: 4%; --size: 8%; --tilt: -19deg; }
-.album-sticker:nth-child(3) { left: 52%; top: 0; --size: 11%; --tilt: 13deg; }
+.album-sticker:nth-child(1) { left: 5%; top: 7%; --size: 14%; --tilt: -24deg; }
+.album-sticker:nth-child(2) { left: 24%; top: 0; --size: 8%; --tilt: 13deg; }
+.album-sticker:nth-child(3) { left: 57%; top: 5%; --size: 11%; --tilt: 31deg; }
 .album-sticker:nth-child(4) { left: 12%; bottom: 1%; --size: 7%; --tilt: 14deg; }
 .album-sticker:nth-child(5) { right: 7%; bottom: 4%; --size: 16%; --tilt: 25deg; }
 .album-sticker:nth-child(6) { right: 26%; bottom: 19%; --size: 10%; --tilt: 17deg; }
-.album-sticker:nth-child(7) { right: 2%; top: 3%; --size: 6%; --tilt: 23deg; }
+.album-sticker:nth-child(7) { right: 2%; top: 0; --size: 6%; --tilt: -27deg; }
 .album-note { position: relative; z-index: 1; width: fit-content; margin: clamp(2rem, 5vh, 4rem) auto 0; }
 #childhood-title { width: fit-content; margin: 0 auto; font: 500 clamp(1.9rem, 4.4vw, 3rem)/1 var(--font-script); }
 #childhood-title svg { display: block; width: 100%; height: .17em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
@@ -310,9 +310,10 @@ body:has(.cover-opening) { background: var(--paper) var(--color-surface); }
   .album-photo:first-child { align-self: end; margin: 0; }
   .album-photo:nth-child(2) { align-self: start; margin: 0; }
   .album-announcement strong { padding-inline: .36em; }
-  .album-sticker:nth-child(3) { left: 62%; }
+  .album-sticker:nth-child(1) { top: 9%; }
+  .album-sticker:nth-child(3) { left: 59%; top: 2%; }
   .album-sticker:nth-child(6) { bottom: 30%; }
-  .album-sticker:nth-child(7) { top: 8%; right: 1%; --size: 8%; }
+  .album-sticker:nth-child(7) { top: 10%; right: 2%; --size: 8%; }
 }
 
 .invitation.section, .rsvp.section {
