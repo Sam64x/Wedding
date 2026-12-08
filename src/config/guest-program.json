@@ -1,6 +1,6 @@
 [
-  {"time":"15:00","title":{"ru":"Сбор гостей","en":"Guest arrival"},"description":{"ru":"Встречаемся и знакомимся поближе.","en":"Join us for welcome drinks and a chance to catch up."}},
-  {"time":"16:30","title":{"ru":"Свадебная Церемония","en":"Wedding ceremony"},"description":{"ru":"Тот самый момент, когда мы скажем друг другу «да».","en":"The moment we’ve been waiting for, when we say “I do”."}},
+  {"time":"14:30","title":{"ru":"Сбор гостей","en":"Guest arrival"},"description":{"ru":"Встречаемся и знакомимся поближе.","en":"Join us for welcome drinks and a chance to catch up."}},
+  {"time":"15:30","title":{"ru":"Свадебная Церемония","en":"Wedding ceremony"},"description":{"ru":"Тот самый момент, когда мы скажем друг другу «да».","en":"The moment we’ve been waiting for, when we say “I do”."}},
   {"time":"17:05","title":{"ru":"Банкет","en":"Wedding reception"},"description":{"ru":"Разделим праздничный ужин с родными и друзьями.","en":"Join us for dinner and toasts with family and friends."}},
   {"time":"22:00","title":{"ru":"Конец официальной части","en":"Last Dance"},"description":{"ru":"Спасибо, что разделили с нами этот день. До встречи на танцполе!","en":"Thank you for sharing this day with us. See you on the dance floor!"}}
 ]
