@@ -121,7 +121,7 @@ body:has(.cover-opening) { background: var(--paper) var(--color-surface); }
   animation: stationery-surround var(--opening-duration) both;
 }
 @keyframes stationery-surround {
-  0%, 74% { opacity: 0; }
+  0%, 75% { opacity: 0; }
   to { opacity: 1; }
 }
 
