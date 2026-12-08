@@ -205,14 +205,13 @@ function ChildhoodAlbum({ onArranged, opening }: { onArranged: () => void; openi
     </svg>
     <div className="album-layout">
       <div className="album-photos">
-        {(ru ? ['Жених', 'Невеста'] : ['Groom', 'Bride']).map((label, index) =>
-          <div className="album-photo" data-piece key={index}>
+        {[
+          { file: 'childhood-groom.webp', label: ru ? 'Жених' : 'Groom', alt: ru ? 'Сёма в детстве в парке' : 'Syoma as a child in the park' },
+          { file: 'childhood-bride.webp', label: ru ? 'Невеста' : 'Bride', alt: ru ? 'Софа в детстве в красно-золотом платье' : 'Sofa as a child in a red and gold dress' },
+        ].map(({ file, label, alt }) =>
+          <div className="album-photo" data-piece key={file}>
             <figure>
-              <div className="album-placeholder" role="img" aria-label={ru ? 'Место для детской фотографии' : 'Childhood photo placeholder'}>
-                <svg viewBox="0 0 64 48" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
-                  <path d="M6 13h12l4-7h19l4 7h12v29H6z" /><circle cx="32" cy="27" r="10" /><circle cx="32" cy="27" r="7" /><path d="M47 19h6" />
-                </svg>
-              </div>
+              <img src={photoUrl(file)} alt={alt} width={768} height={768} />
               <figcaption>{label}</figcaption>
             </figure>
           </div>)}

@@ -238,20 +238,7 @@ body:has(.cover-opening) { background: var(--paper) var(--color-surface); }
 }
 .album-photo:nth-child(2) figure { transform: translateY(3%) rotate(6deg); }
 .album-photo figcaption { padding: .35em 0; font: italic 500 clamp(1.2rem, 3.8vw, 2.25rem)/1.1 var(--font-script); }
-.album-placeholder {
-  position: relative;
-  display: grid;
-  place-items: center;
-  aspect-ratio: 1;
-  background: linear-gradient(155deg, #eee6cf, #c6c5a6);
-  color: #676749;
-}
-.album-photo:nth-child(2) .album-placeholder {
-  background: linear-gradient(155deg, #f8e6db, #d6b1a9);
-  color: #956963;
-}
-.album-placeholder::after { content: ''; position: absolute; inset: 0; background: var(--paper); mix-blend-mode: multiply; opacity: .46; }
-.album-placeholder svg { width: 27%; }
+.album-photo img { display: block; width: 100%; height: auto; }
 .album-decor { position: absolute; inset: 0; pointer-events: none; }
 .album-sticker {
   position: absolute;
