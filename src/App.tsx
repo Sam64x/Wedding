@@ -1,9 +1,10 @@
 import guestProgram from './config/guest-program.json'
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { AnchorHTMLAttributes, MouseEvent, ReactNode } from 'react'
 import seal from './assets/wax-seal.svg'
-import envelope from './assets/envelope.svg'
-import envelopePocket from './assets/envelope-pocket.svg'
+import cosmosOutline from './assets/cosmos-outline.svg?no-inline'
+import cosmos from './assets/cosmos-sprig.svg'
+import paper from './assets/paper-texture.svg'
 import heart from './assets/heart.png'
 import { eventDate, photoUrl, rsvpDeadline, rsvpEndpoint, wedding } from './config/wedding'
 import type { Photo } from './config/wedding'
@@ -66,7 +67,7 @@ function Navigation() {
     <header className="site-header">
       <SectionLink className="skip-link button" section="invitation">{copy.skip}</SectionLink>
       <div className="header-inner">
-        <SectionLink section="invitation" className="wordmark" aria-label={copy.backToTop}>
+        <SectionLink section="childhood" className="wordmark" aria-label={copy.backToTop}>
           {hasNames ? `${names[0]} & ${names[1]}` : copy.wedding}
         </SectionLink>
         <nav className="nav-inline" aria-label={copy.navigation}>
@@ -104,56 +105,135 @@ function Navigation() {
   )
 }
 
-function Envelope() {
+const folds = [
+  { side: 'left', edge: 'M0 0 L427 244 Q437 250 425 257 L0 490 Z', seam: 'M6 9 L422 250 L6 480', shade: '#70203b' },
+  { side: 'right', edge: 'M760 0 L333 244 Q323 250 335 257 L760 490 Z', seam: 'M754 9 L338 250 L754 480', shade: '#55172c' },
+  { side: 'bottom', edge: 'M0 490 L363 218 Q380 205 397 218 L760 490 Z', seam: 'M12 487 L368 224 Q380 215 392 224 L748 487', shade: '#76223c' },
+  { side: 'top', edge: 'M0 0 H760 L397 277 Q380 290 363 277 Z', seam: 'M10 1 L367 269 Q380 279 393 269 L750 1', shade: '#842844' },
+]
+
+function Cover({ opening, onOpen, envelopeRef }: {
+  opening: boolean
+  onOpen: () => void
+  envelopeRef: React.RefObject<HTMLButtonElement | null>
+}) {
   const { copy, names } = useLanguage()
-  const initials = names.map((name) => Array.from(name ?? '')[0]).join('')
-  return (
-    <span className="envelope" aria-hidden="true">
-      <span className="envelope-back" />
-      <span className="envelope-letter">
-        <span className="divider" />
-        <em>{copy.invitation}</em>
+  return <main className={opening ? 'cover cover-opening' : 'cover'}>
+    <button ref={envelopeRef} type="button" className="cover-open" aria-label={copy.openInvitation} aria-disabled={opening || undefined} onClick={onOpen}>
+      <span className="envelope" aria-hidden="true">
+        {folds.map(({ side, edge, seam, shade }) => <svg key={side} className={`fold fold-${side}`} viewBox="0 0 760 490">
+          <defs>
+            <clipPath id={`cut-${side}`}><path d={edge} /></clipPath>
+            <linearGradient id={`ink-${side}`} x2=".28" y2="1">
+              <stop stopColor={shade} /><stop offset=".58" stopColor={shade} /><stop offset="1" stopColor="#461124" />
+            </linearGradient>
+            <mask id={`flowers-${side}`} style={{ maskType: 'alpha' }}>
+              <image href={cosmos} x="15" y="-62" width="192" height="255" transform="rotate(-35 100 50)" />
+              <image href={cosmos} x="15" y="-62" width="192" height="255" transform="translate(760 0) scale(-1 1) rotate(-35 100 50)" />
+            </mask>
+          </defs>
+          <g clipPath={`url(#cut-${side})`}>
+            <path d={edge} fill={`url(#ink-${side})`} />
+            <image href={paper} width="760" height="490" preserveAspectRatio="none" style={{ mixBlendMode: 'soft-light' }} opacity=".19" />
+            <g transform={side === 'bottom' ? 'translate(0 490) scale(1 -1)' : undefined}>
+              <rect width="760" height="220" fill="#e2bb8a" opacity=".8" mask={`url(#flowers-${side})`} />
+            </g>
+            <rect x="7" y="7" width="746" height="476" rx="3" fill="none" stroke="#dcaf81" opacity=".6" />
+            <rect x="11" y="11" width="738" height="468" fill="none" stroke="#e1af87" strokeWidth=".8" strokeDasharray="2 3" opacity=".65" />
+            <path d={edge} fill="none" stroke="#29091a" strokeWidth="4" />
+            <path d={seam} fill="none" stroke="#e8c29a" strokeWidth="1.3" opacity=".85" />
+            <path d={seam} transform="translate(0 3)" fill="none" stroke="#e0b48d" strokeWidth=".85" strokeDasharray="3 3" />
+          </g>
+        </svg>)}
+        <span className="envelope-seal">
+          <img src={seal} width="160" height="160" alt="" draggable="false" />
+          {hasNames && <span>{names.map(name => Array.from(name ?? '')[0]).join(' & ')}</span>}
+        </span>
       </span>
-      <img className="envelope-pocket" src={envelopePocket} width="760" height="490" alt="" draggable="false" />
-      <img className="envelope-flap" src={envelope} width="760" height="490" alt="" draggable="false" />
-      <span className="envelope-seal">
-        <img src={seal} width="160" height="160" alt="" draggable="false" />
-        {hasNames && <span>{initials}</span>}
-      </span>
-    </span>
-  )
+    </button>
+  </main>
 }
 
-function Cover({ onOpen }: { onOpen: () => void }) {
-  const { copy, names } = useLanguage()
-  const [opening, setOpening] = useState(false)
+function AlbumDoodle({ flower, index }: { flower: boolean; index: number }) {
+  if (flower) return <svg viewBox="-66 -66 132 132">
+    <use href={cosmosOutline + '#bloom'} />
+  </svg>
 
-  function open() {
-    if (opening) return
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) onOpen()
-    else setOpening(true)
-  }
+  const heartOutline = 'M49 89 C39 75 9 55 9 32 C8 11 31 5 48 32 C60 3 90 8 91 29 C94 48 67 72 49 89Z'
+  const hatchId = 'album-hatch-' + index
+  return <svg viewBox="0 0 100 100" strokeLinecap="round" strokeLinejoin="round">
+    <defs><clipPath id={hatchId}><path d={heartOutline} /></clipPath></defs>
+    <path d={heartOutline} fill="none" stroke="#e3ae9f" strokeWidth="1.4" />
+    <g clipPath={'url(#' + hatchId + ')'} stroke="#d49b8f" strokeWidth=".95" fill="none">
+      <path d="M47 81 C27 63 13 48 14 31 C15 18 29 15 42 30 M54 31 C65 12 86 15 86 30 C86 45 70 66 54 80" />
+      {index === 1 && <path d="M11 45q9-4 18-15 M14 52q11-5 19-17 M19 59q10-6 19-18 M24 65q10-6 18-19 M30 70q7-4 13-13" />}
+      {index === 5 && <path d="M88 43q-10-4-16-13 M84 50q-10-5-17-16 M78 57q-9-5-15-15 M72 63q-9-5-14-13 M64 70q-7-4-12-11 M70 53l6-9 m-12 5 6-10" />}
+    </g>
+  </svg>
+}
 
-  return (
-    <main className={`cover${opening ? ' cover-opening' : ''}`} aria-labelledby="cover-title" onAnimationEnd={(event) => {
-      if (event.target === event.currentTarget && opening) onOpen()
-    }}>
-      <div className="cover-frame">
-        <LanguageSwitch className="cover-languages" />
-        <span className="botanical cover-leaves" aria-hidden="true" />
-        <div className="cover-copy">
-          <p className="eyebrow">{copy.weddingInvitation}</p>
-          <h1 id="cover-title">
-            {hasNames ? <>{names[0]} <i>&amp;</i> {names[1]}</> : copy.youreInvited}
-          </h1>
-        </div>
-        <button type="button" className="cover-open" aria-disabled={opening || undefined} onClick={open}>
-          <Envelope />
-          <span className="button button-primary">{copy.openInvitation}</span>
-        </button>
+function ChildhoodAlbum({ onArranged, opening }: { onArranged: () => void; opening: boolean }) {
+  const { language } = useLanguage()
+  const album = useRef<HTMLElement>(null)
+  const ru = language === 'ru'
+  useLayoutEffect(() => {
+    if (!opening || !album.current) return
+    const pieces = Array.from(album.current.querySelectorAll<HTMLElement>('[data-piece]'))
+    const animations = pieces.map((piece, index) => {
+      const rect = piece.getBoundingClientRect()
+      const x = window.innerWidth / 2 - rect.left - rect.width / 2
+      const y = window.innerHeight / 2 - rect.top - rect.height / 2
+      const angle = [-7, 5, -12, 9, -18, 12, 16][index % 7]
+      const order = index / (pieces.length - 1)
+      const stack = { transform: `translate(${x}px, ${y}px) rotate(${angle}deg) scale(.93)` }
+      return piece.animate([
+        { ...stack, offset: 0 },
+        { ...stack, offset: .32 + order * .38, easing: 'cubic-bezier(.36,.02,.17,1)' },
+        { transform: 'none', offset: .64 + order * .36 },
+        { transform: 'none' },
+      ], { duration: 5400, fill: 'both' })
+    })
+    animations[0].onfinish = onArranged
+    return () => animations.forEach(animation => animation.cancel())
+  }, [opening, onArranged])
+  return <section ref={album} className="childhood" id="childhood" aria-labelledby="childhood-title" tabIndex={-1}>
+    <svg className="album-svg-definitions" width="0" height="0" aria-hidden="true">
+      <defs><filter id="album-ornament-ink">
+        <feFlood floodColor="var(--album-ink)" />
+        <feComposite operator="in" in2="SourceAlpha" />
+      </filter></defs>
+    </svg>
+    <div className="album-layout">
+      <div className="album-photos">
+        {(ru ? ['Жених', 'Невеста'] : ['Groom', 'Bride']).map((label, index) =>
+          <div className="album-photo" data-piece key={index}>
+            <figure>
+              <div className="album-placeholder" role="img" aria-label={ru ? 'Место для детской фотографии' : 'Childhood photo placeholder'}>
+                <svg viewBox="0 0 64 48" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+                  <path d="M6 13h12l4-7h19l4 7h12v29H6z" /><circle cx="32" cy="27" r="10" /><circle cx="32" cy="27" r="7" /><path d="M47 19h6" />
+                </svg>
+              </div>
+              <figcaption>{label}</figcaption>
+            </figure>
+          </div>)}
+        <div className="album-announcement" data-piece><strong>{ru ? 'Мы женимся!' : 'We’re getting married!'}</strong></div>
       </div>
-    </main>
-  )
+      <div className="album-decor" aria-hidden="true">
+        {['flower', 'heart', 'flower', 'heart', 'flower', 'heart', 'heart'].map((shape, index) =>
+          <span className="album-sticker" data-piece key={index}><AlbumDoodle flower={shape === 'flower'} index={index} /></span>)}
+      </div>
+      <div className="album-note">
+        <h1 id="childhood-title">{ru ? 'Узнали?' : 'Recognize us?'}
+          <svg viewBox="0 0 140 10" preserveAspectRatio="none" aria-hidden="true"><path d="M2 6 Q12 0 23 5 T44 5 Q54 0 65 5 T87 5 Q99 0 109 4 T138 3" /></svg>
+        </h1>
+        <p>{ru ? 'Да-да, это мы!' : 'Yes, that’s us!'}</p>
+      </div>
+    </div>
+    <span className="album-edge album-edge-left" aria-hidden="true" />
+    <span className="album-edge album-edge-right" aria-hidden="true" />
+    <span className="album-edge album-edge-bottom album-edge-left" aria-hidden="true" />
+    <span className="album-edge album-edge-bottom album-edge-right" aria-hidden="true" />
+  </section>
 }
 
 function Heart({ className }: { className: string }) {
@@ -288,22 +368,29 @@ const getShades = (copy: Copy) => [
 export function App() {
   const { language, copy, names } = useLanguage()
   const dateText = eventDate ? dateFormat(language, wedding.timeZone).format(eventDate) : ''
-  const [opened, setOpened] = useState(false)
+  const [phase, setPhase] = useState<'closed' | 'opening' | 'open'>('closed')
+  const envelopeRef = useRef<HTMLButtonElement>(null)
+  const finishOpening = useCallback(() => setPhase('open'), [])
+  const opened = phase === 'open'
   useLayoutEffect(() => {
     if (!opened) return
     const anchor = document.getElementById(location.hash.slice(1))
-    const target = anchor ?? document.getElementById('invitation')
+    const target = anchor ?? document.getElementById('childhood')
     target?.focus({ preventScroll: true })
     if (anchor) anchor.scrollIntoView({ behavior: 'instant' })
     else window.scrollTo({ top: 0, behavior: 'instant' })
   }, [opened])
 
-  if (!opened) return <Cover onOpen={() => setOpened(true)} />
 
   const detailsMissing = !hasNames || !eventDate || !rsvpDeadline || !rsvpEndpoint
   return <>
+    {!opened && <Cover envelopeRef={envelopeRef} opening={phase === 'opening'} onOpen={() => {
+      if (phase === 'closed') setPhase(matchMedia('(prefers-reduced-motion: reduce)').matches ? 'open' : 'opening')
+    }} />}
+    {phase !== 'closed' && <div className={opened ? undefined : 'invitation-entering'} inert={!opened}>
     <Navigation />
     <main>
+      <ChildhoodAlbum opening={!opened} onArranged={finishOpening} />
       <section className="invitation section" id="invitation" aria-labelledby="invitation-title" tabIndex={-1}>
         <div className="invitation-copy">
           <span className="stitched-corners" aria-hidden="true"><span /><span /><span /><span /></span>
@@ -406,5 +493,6 @@ export function App() {
       <SectionLink section="invitation">{hasNames ? names.join(' & ') : copy.seeYou}</SectionLink>
       {eventDate && <time dateTime={eventDate.toISOString()}>{dateText}</time>}
     </footer>
+    </div>}
   </>
 }
