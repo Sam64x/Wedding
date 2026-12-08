@@ -859,6 +859,7 @@ body:has(.cover-opening) { background: var(--paper) var(--color-surface); }
   font: italic 500 clamp(1.55rem, 3.8vw, 2.5rem)/1.35 var(--font-script);
   text-wrap: balance;
 }
+.farewell-signature:lang(en) { font-family: 'Great Vibes', cursive; font-style: normal; font-weight: 400; }
 .farewell-flourish {
   display: flex;
   align-items: center;
@@ -945,6 +946,7 @@ body:has(.cover-opening) { background: var(--paper) var(--color-surface); }
 .letter-head:lang(en) :is(.letter-monogram, h2) { font-family: var(--font-script); font-weight: 500; }
 .letter-monogram:lang(en) { font-size: clamp(1.35rem, 6vw, 2.6rem); }
 .letter-head h2:lang(en) { font-size: clamp(1.7rem, 5.5vw, 2.8rem); }
+.letter-head h2:lang(en) { font-family: 'Great Vibes', cursive; font-style: normal; font-weight: 400; }
 .letter-head p { color: var(--letter-muted); font-size: .875rem; }
 .letter-head::after {
   content: '';
