@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <style>
+    @media (min-width: 64px) {
+      #petal path:first-child { stroke-width: 1.7; }
+      #petal path + path { stroke-width: 1; }
+      #bloom ellipse, #cup > path, #bud { stroke-width: 1.8; }
+    }
+  </style>
+  <defs>
+    <g id="petal">
+      <path d="M-3-4C-9-9-16-22-12-30Q-11-34-7-32Q-4-31-3-35Q0-38 3-34Q6-30 9-33Q14-34 14-27C14-18 8-8 3-4Z" fill="#bc7d79" fill-opacity=".41" stroke="#e3ae9f" stroke-width="2.7"/>
+      <path d="M-2-7Q-8-18-8-26M1-8Q0-21 1-30M4-9Q9-19 10-25" stroke="#d49b8f" stroke-width="1.55"/>
+    </g>
+    <g id="bloom">
+      <use href="#petal" transform="rotate(-8)"/>
+      <use href="#petal" transform="rotate(39) scale(.93 1)"/>
+      <use href="#petal" transform="rotate(87) scale(.89 .97)"/>
+      <use href="#petal" transform="rotate(131)"/>
+      <use href="#petal" transform="rotate(176) scale(.94 .87)"/>
+      <use href="#petal" transform="rotate(220) scale(1 .94)"/>
+      <use href="#petal" transform="rotate(266)"/>
+      <use href="#petal" transform="rotate(309) scale(.93 .91)"/>
+      <ellipse rx="6.4" ry="5.6" fill="#ae795d" stroke="#e1bb88" stroke-width="2.5"/>
+      <path d="m-3 0 1-2m2 4 1-2m1-2 1-1" stroke="#edcba2" stroke-width="1.7"/>
+    </g>
+    <g id="cup">
+      <use href="#petal" transform="rotate(-64) scale(.87 .96)"/>
+      <use href="#petal" transform="rotate(-25) scale(.85 1.05)"/>
+      <use href="#petal" transform="rotate(18) scale(.83 1)"/>
+      <use href="#petal" transform="rotate(62) scale(.88 .94)"/>
+      <path d="M-19-6Q-10-9 0-5Q11-9 19-7Q6 9 0 6Q-10 4-19-6Z" fill="#ac835f" stroke="#d3ae7d" stroke-width="2.5"/>
+    </g>
+    <g id="bud" stroke-width="2.5">
+      <path d="M0 0C-8-6-12-19-9-25Q-8-29-4-26Q0-33 3-27Q10-29 10-22Q10-11 0 0Z" fill="#b77977" stroke="#e3ae9f"/>
+      <path d="M-11-12Q-4-10 0-3Q4-13 9-16Q7-3 0 1Q-7-1-11-12Z" fill="#af895f" stroke="#d3ae7d"/>
+    </g>
+    <g id="spray" stroke="#d3ae7d">
+      <path d="M0 0Q20-18 23-45" stroke-width="2.8"/>
+      <path d="M5-5Q2-16 7-25Q11-16 5-5ZM11-13Q21-24 31-23Q25-15 11-13ZM16-22Q12-31 16-40Q21-31 16-22ZM21-32Q25-43 33-46Q31-37 21-32Z" fill="#c7a576" fill-opacity=".4" stroke-width="1.9"/>
+    </g>
+  </defs>
+  <svg viewBox="0 0 80 100" preserveAspectRatio="none">
+    <g stroke="#d3ae7d">
+      <path d="M32 100C32 92 61 88 54 80S16 69 22 58S62 47 54 36S20 26 24 16Q26 8 43 4" vector-effect="non-scaling-stroke" stroke-width="1.6"/>
+      <path d="M54 80Q57 77 39 73M22 58Q18 55 38 51M54 36Q61 32 39 29M24 16Q18 12 38 10M32 98Q22 95 35 91" vector-effect="non-scaling-stroke" stroke-width="1.25"/>
+    </g>
+  </svg>
+  <svg y="4%" viewBox="0 0 80 1" preserveAspectRatio="xMinYMin meet" overflow="visible">
+    <use href="#bud" transform="translate(43) rotate(38) scale(.87)"/>
+  </svg>
+  <svg y="10%" viewBox="0 0 80 1" preserveAspectRatio="xMinYMin meet" overflow="visible">
+    <use href="#bloom" transform="translate(38) rotate(-16)"/>
+  </svg>
+  <svg y="16%" viewBox="0 0 80 1" preserveAspectRatio="xMinYMin meet" overflow="visible">
+    <use href="#spray" transform="translate(24) rotate(76)"/>
+  </svg>
+  <svg y="29%" viewBox="0 0 80 1" preserveAspectRatio="xMinYMin meet" overflow="visible">
+    <use href="#cup" transform="translate(39) rotate(12) scale(1.05)"/>
+  </svg>
+  <svg y="36%" viewBox="0 0 80 1" preserveAspectRatio="xMinYMin meet" overflow="visible">
+    <use href="#spray" transform="translate(54) scale(-.85 .85)"/>
+  </svg>
+  <svg y="44%" viewBox="0 0 80 1" preserveAspectRatio="xMinYMin meet" overflow="visible">
+    <use href="#bud" transform="translate(48) rotate(25) scale(.9)"/>
+  </svg>
+  <svg y="51%" viewBox="0 0 80 1" preserveAspectRatio="xMinYMin meet" overflow="visible">
+    <use href="#bloom" transform="translate(38) rotate(19) scale(.96 .87)"/>
+  </svg>
+  <svg y="58%" viewBox="0 0 80 1" preserveAspectRatio="xMinYMin meet" overflow="visible">
+    <use href="#spray" transform="translate(22) rotate(76)"/>
+  </svg>
+  <svg y="73%" viewBox="0 0 80 1" preserveAspectRatio="xMinYMin meet" overflow="visible">
+    <use href="#cup" transform="translate(39) rotate(-24)"/>
+  </svg>
+  <svg y="80%" viewBox="0 0 80 1" preserveAspectRatio="xMinYMin meet" overflow="visible">
+    <use href="#spray" transform="translate(54) scale(-1 1)"/>
+  </svg>
+  <svg y="91%" viewBox="0 0 80 1" preserveAspectRatio="xMinYMin meet" overflow="visible">
+    <use href="#bloom" transform="translate(35) rotate(27) scale(.86)"/>
+  </svg>
+  <svg y="98%" viewBox="0 0 80 1" preserveAspectRatio="xMinYMin meet" overflow="visible">
+    <use href="#spray" transform="translate(32) scale(-.8 .8)"/>
+  </svg>
+</svg>
