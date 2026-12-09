@@ -600,13 +600,15 @@ body:has(.cover-opening) { background: var(--paper) var(--color-surface); }
   mask: radial-gradient(circle at 50% -.25rem, transparent var(--tile-notch, 2.15rem), #000 calc(var(--tile-notch, 2.15rem) + .05rem));
 }
 .timeline-decoration { position: absolute; z-index: -1; inset: 0; pointer-events: none; }
-.timeline-decoration span {
-  position: absolute;
+.timeline-decoration span, .route-stop-icon {
   aspect-ratio: 1;
-  translate: -50% -50%;
   background: #efb6c0;
   mask: var(--motif, none) center / contain no-repeat;
   opacity: .57;
+}
+.timeline-decoration span {
+  position: absolute;
+  translate: -50% -50%;
 }
 .timeline-decoration [data-shape='bloom'] { --motif: url('./assets/cosmos-bloom-head.svg'); }
 .timeline-decoration [data-shape='profile'] { --motif: url('./assets/cosmos-profile-head.svg'); }
@@ -677,7 +679,7 @@ body:has(.cover-opening) { background: var(--paper) var(--color-surface); }
 }
 .route-stop-copy { grid-area: copy; display: grid; justify-items: end; }
 .timeline li:nth-child(even) .route-stop-copy { justify-items: start; }
-.route-stop-icon { grid-area: icon; width: 100%; height: auto; }
+.route-stop-icon { grid-area: icon; width: 100%; }
 .route-stop time { color: inherit; letter-spacing: .12em; font-variant-numeric: tabular-nums; }
 .route-stop h3 { margin-block: .2rem .4rem; font: 400 clamp(1.7rem, 4.5vw, 3rem)/1.07 'Marck Script', var(--font-script); color: #fff3ef; }
 .route-stop p { max-width: 31ch; font-size: clamp(.9rem, 1.6vw, 1rem); line-height: 1.45; }
@@ -864,9 +866,91 @@ body:has(.cover-opening) { background: var(--paper) var(--color-surface); }
 .detail-card .detail-cta:focus-visible { outline-color: #fff3ef; }
 
 .farewell {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  display: grid;
+  place-items: center;
+  padding-block: clamp(6.5rem, 12vw, 10.25rem);
   text-align: center;
   background: var(--color-beige);
 }
+.farewell-scatter {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.farewell-mark {
+  position: absolute;
+  translate: -50% -50%;
+  aspect-ratio: 1;
+  background: #813748;
+  mask: var(--motif) center / contain no-repeat;
+}
+.farewell-mark.mark-bloom { --motif: url('./assets/cosmos-bloom-head.svg'); }
+.farewell-mark.mark-profile { --motif: url('./assets/cosmos-profile-head.svg'); }
+.farewell-mark.mark-petals { --motif: url('./assets/cosmos-little-guests-head.svg'); }
+.farewell-mark.mark-heart {
+  background: url('./assets/rsvp-heart.svg') center / contain no-repeat;
+  mask: none;
+}
+.farewell-mark.mark-dot { mask: none; border-radius: 50%; opacity: .62; }
+.farewell-mark.mark-twinkle {
+  mask: none;
+  clip-path: polygon(50% 0, 60% 39%, 100% 50%, 61% 58%, 50% 100%, 41% 61%, 0 50%, 40% 42%);
+}
+.farewell-composition {
+  --portrait-width: clamp(4.2rem, 8.5vw, 7rem);
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0;
+}
+.farewell-corner {
+  position: absolute;
+  bottom: calc(100% - .55rem);
+  z-index: 1;
+  width: var(--portrait-width);
+  pointer-events: none;
+}
+.farewell-bride { left: clamp(.35rem, 1.5vw, 1.5rem); }
+.farewell-groom { right: clamp(.35rem, 1.5vw, 1.5rem); width: calc(var(--portrait-width) * .78); }
+.farewell-photo {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 .12rem .13rem rgb(87 57 42 / .15));
+}
+.farewell-confetti {
+  position: absolute;
+  inset: -12% -25% 0;
+  color: #6f1426;
+  font: normal clamp(1.2rem, 2vw, 1.9rem)/1 Georgia, serif;
+  text-align: left;
+}
+.farewell-groom .farewell-confetti { inset: -10% -28% 0; text-align: right; }
+.farewell-confetti::before, .farewell-confetti::after {
+  content: '';
+  position: absolute;
+  background: currentColor;
+  aspect-ratio: 1;
+}
+.farewell-confetti::before {
+  width: 25%;
+  left: 0;
+  top: 53%;
+  mask: url('./assets/cosmos-bloom-head.svg') center / contain no-repeat;
+  transform: rotate(-18deg);
+}
+.farewell-confetti::after {
+  width: 18%;
+  right: 4%;
+  top: 19%;
+  mask: url('./assets/rsvp-heart.svg') center / contain no-repeat;
+  transform: rotate(16deg);
+}
+.farewell-groom .farewell-confetti::before { left: auto; right: 0; top: 34%; transform: rotate(23deg); }
+.farewell-groom .farewell-confetti::after { right: auto; left: 9%; top: 24%; transform: rotate(-20deg); }
 .farewell-letter {
   position: relative;
   isolation: isolate;

@@ -6,6 +6,8 @@ import cosmosOutline from './assets/cosmos-outline.svg?no-inline'
 import cosmos from './assets/cosmos-sprig.svg'
 import paper from './assets/paper-texture.svg'
 import heart from './assets/heart.png'
+import farewellBride from './assets/farewell-bride.webp'
+import farewellGroom from './assets/farewell-groom.webp'
 import guestGathering from './assets/timeline/guest-gathering.svg'
 import weddingCeremony from './assets/timeline/wedding-ceremony.svg'
 import banquet from './assets/timeline/banquet.svg'
@@ -185,6 +187,19 @@ const albumSparkles = [
   ['rays', 24, 76, 17], ['dot', 19, 71, 4], ['diamond', 7, 68, 13],
 ] as const
 
+const farewellScatter = [
+  ['petals', 8, 24, 58, -26], ['dot', 12, 19, 5, 0],
+  ['twinkle', 23, 12, 20, 12], ['heart', 41, 18, 24, -19],
+  ['dot', 45, 16, 4, 0], ['profile', 68, 11, 40, 24],
+  ['twinkle', 83, 24, 15, -12], ['heart', 92, 33, 33, 17],
+  ['dot', 89, 39, 5, 0], ['twinkle', 5, 53, 15, -9],
+  ['bloom', 94, 64, 52, 33], ['dot', 90, 68, 4, 0],
+  ['heart', 13, 69, 29, -24], ['twinkle', 17, 75, 12, 18],
+  ['bloom', 28, 86, 51, -14], ['dot', 33, 89, 5, 0],
+  ['twinkle', 51, 79, 24, 7], ['profile', 63, 91, 28, -35],
+  ['heart', 78, 82, 23, 14], ['dot', 81, 79, 4, 0],
+] as const
+
 const timelineIcons: Record<string, string> = {
   'guest-gathering': guestGathering,
   'wedding-ceremony': weddingCeremony,
@@ -194,22 +209,22 @@ const timelineIcons: Record<string, string> = {
 
 const timelineDecorations = [
   [
-    ['bloom', 86, 17, '13%', 13], ['petals', 94, 40, '6%', -19],
+    ['bloom', 91, 23, 'min(10.5%, 64px)', 13], ['petals', 95, 47, 'min(5.5%, 40px)', -19],
     ['star', 94, 5, '10px', 17], ['star', 77, 29, '7px', -8],
     ['dot', 91, 28, '3px'], ['dot', 80, 8, '4px'], ['dot', 94, 56, '3px'],
   ],
   [
-    ['profile', 11, 24, '14%', -27], ['bloom', 7, 62, '8%', 19], ['petals', 23, 80, '6%', 11],
+    ['profile', 9, 24, 'min(10.5%, 62px)', -27], ['bloom', 7, 61, 'min(6.3%, 44px)', 19], ['petals', 16, 86, 'min(5.5%, 36px)', 11],
     ['star', 23, 14, '11px', -11], ['star', 12, 86, '7px', 21],
     ['dot', 4, 38, '4px'], ['dot', 17, 69, '3px'],
   ],
   [
-    ['petals', 91, 73, '12%', 27], ['profile', 80, 87, '9%', -19], ['bloom', 92, 24, '6%', 16],
+    ['petals', 91.5, 69, 'min(10.5%, 62px)', 27], ['profile', 83, 85, 'min(6.5%, 39px)', -19], ['bloom', 91, 20, 'min(6.8%, 46px)', 16],
     ['star', 79, 69, '11px', -14], ['star', 93, 91, '7px', 20],
     ['dot', 86, 32, '3px'], ['dot', 96, 59, '4px'], ['dot', 84, 95, '3px'],
   ],
   [
-    ['bloom', 11, 78, '15%', -24], ['petals', 25, 87, '7%', 14], ['profile', 8, 41, '8%', 24],
+    ['bloom', 8.5, 75, 'min(10.5%, 64px)', -24], ['petals', 16.5, 86, 'min(5.5%, 38px)', 14], ['profile', 7, 36, 'min(6.5%, 46px)', 24],
     ['star', 21, 64, '13px', 15], ['star', 6, 95, '7px', -13],
     ['dot', 13, 61, '3px'], ['dot', 19, 95, '4px'], ['dot', 29, 75, '3px'],
   ],
@@ -500,7 +515,7 @@ export function App() {
                     <h3>{title[language]}</h3>
                     <p>{description[language]}</p>
                   </div>
-                  <img className="route-stop-icon" src={timelineIcons[icon]} width="1254" height="1254" alt="" decoding="async" />
+                  <span className="route-stop-icon" style={{ maskImage: `url("${timelineIcons[icon]}")` }} aria-hidden="true" />
                 </div>
               </li>)}
             </ol>
@@ -555,10 +570,27 @@ export function App() {
       </section>
       {eventDate && <Countdown date={eventDate} />}
       <section className="farewell section" id="farewell" aria-labelledby="farewell-title" tabIndex={-1}>
-        <div className="farewell-letter">
-          <h2 id="farewell-title">{copy.farewell}</h2>
-          <p className="farewell-signature">{copy.withLove} <span>{copy.signature}</span></p>
-          <div className="farewell-flourish" aria-hidden="true"><Heart className="signature-heart" /></div>
+        <div className="farewell-scatter" aria-hidden="true">
+          {farewellScatter.map(([shape, x, y, size, angle]) =>
+            <i key={x} className={`farewell-mark mark-${shape}`} style={{
+              left: `${x}%`, top: `${y}%`, rotate: `${angle}deg`,
+              width: `clamp(${size}px, ${size / 5}vw, ${size * 2}px)`,
+            }} />)}
+        </div>
+        <div className="farewell-composition">
+          <div className="farewell-corner farewell-bride">
+            <img className="farewell-photo" src={farewellBride} loading="lazy" alt={language === 'ru' ? 'Софа в детстве' : 'Sofa as a child'} />
+            <span className="farewell-confetti" aria-hidden="true">✧</span>
+          </div>
+          <div className="farewell-letter">
+            <h2 id="farewell-title">{copy.farewell}</h2>
+            <p className="farewell-signature">{copy.withLove} <span>{copy.signature}</span></p>
+            <div className="farewell-flourish" aria-hidden="true"><Heart className="signature-heart" /></div>
+          </div>
+          <div className="farewell-corner farewell-groom">
+            <img className="farewell-photo" src={farewellGroom} loading="lazy" alt={language === 'ru' ? 'Сёма в детстве' : 'Syoma as a child'} />
+            <span className="farewell-confetti" aria-hidden="true">✧</span>
+          </div>
         </div>
       </section>
       <Rsvp />
