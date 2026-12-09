@@ -181,6 +181,29 @@ const albumSparkles = [
   ['rays', 24, 76, 17], ['dot', 19, 71, 4], ['diamond', 7, 68, 13],
 ] as const
 
+const timelineDecorations = [
+  [
+    ['bloom', 86, 17, '13%', 13], ['petals', 94, 40, '6%', -19],
+    ['star', 94, 5, '10px', 17], ['star', 77, 29, '7px', -8],
+    ['dot', 91, 28, '3px'], ['dot', 80, 8, '4px'], ['dot', 94, 56, '3px'],
+  ],
+  [
+    ['profile', 11, 24, '14%', -27], ['bloom', 7, 62, '8%', 19], ['petals', 23, 80, '6%', 11],
+    ['star', 23, 14, '11px', -11], ['star', 12, 86, '7px', 21],
+    ['dot', 4, 38, '4px'], ['dot', 17, 69, '3px'],
+  ],
+  [
+    ['petals', 91, 73, '12%', 27], ['profile', 80, 87, '9%', -19], ['bloom', 92, 24, '6%', 16],
+    ['star', 79, 69, '11px', -14], ['star', 93, 91, '7px', 20],
+    ['dot', 86, 32, '3px'], ['dot', 96, 59, '4px'], ['dot', 84, 95, '3px'],
+  ],
+  [
+    ['bloom', 11, 78, '15%', -24], ['petals', 25, 87, '7%', 14], ['profile', 8, 41, '8%', 24],
+    ['star', 21, 64, '13px', 15], ['star', 6, 95, '7px', -13],
+    ['dot', 13, 61, '3px'], ['dot', 19, 95, '4px'], ['dot', 29, 75, '3px'],
+  ],
+] as const
+
 function ChildhoodAlbum({ onArranged, opening }: { onArranged: () => void; opening: boolean }) {
   const cutout = new URLSearchParams(location.search).get('album') !== 'polaroid'
   const { language } = useLanguage()
@@ -448,17 +471,26 @@ export function App() {
         </div>
       </section>
       {guestProgram.length > 0 && <section className="schedule section floral-paper" id="schedule" aria-labelledby="schedule-title" tabIndex={-1}>
-        <div className="schedule-sheet">
-          <h2 id="schedule-title">{copy.scheduleTitle}</h2>
-          <ol className="timeline">
-            {guestProgram.map(({ time, title, description }) => <li key={time}>
-              <div className="route-stop">
-                <time dateTime={time}>{time}</time>
-                <h3>{title[language]}</h3>
-                <p>{description[language]}</p>
-              </div>
-            </li>)}
-          </ol>
+        <div className="schedule-sticker">
+          <div className="schedule-sheet">
+            <h2 id="schedule-title">{copy.scheduleTitle}</h2>
+            <svg className="schedule-underline" viewBox="0 0 240 20" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" aria-hidden="true">
+              <path d="M3 9c16 4 25-2 37-3 15-2 24 6 39 5 15 0 28-8 41-8s26 8 41 8c15 1 24-7 39-5 12 1 21 7 37 3M103 8q17 19 34 0" />
+            </svg>
+            <ol className="timeline">
+              {guestProgram.map(({ time, title, description }, index) => <li key={time}>
+                <div className="timeline-decoration" aria-hidden="true">
+                  {timelineDecorations[index % timelineDecorations.length].map(([shape, x, y, width, angle]) =>
+                    <span key={`${x}-${y}`} data-shape={shape} style={{ left: `${x}%`, top: `${y}%`, width, rotate: angle === undefined ? undefined : `${angle}deg` }} />)}
+                </div>
+                <div className="route-stop">
+                  <time dateTime={time}>{time}</time>
+                  <h3>{title[language]}</h3>
+                  <p>{description[language]}</p>
+                </div>
+              </li>)}
+            </ol>
+          </div>
         </div>
       </section>}
       <section className="dress-code section" id="dress-code" aria-labelledby="dress-title" tabIndex={-1}>

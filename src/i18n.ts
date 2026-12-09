@@ -149,7 +149,7 @@ export const translations = {
     questionnaire: "RSVP",
     questionnaireButton: "RSVP",
     questionnaireDeadline: "Please RSVP by 29 April 2027.",
-    farewell: "We can’t wait to see you!",
+    farewell: "See you soon!",
     seeYou: "See you soon!",
     photoPanorama: "Crystal Garden’s panoramic hall with a glass roof and a view of the water",
     photoFacade: "Glass façade and a white pergola in the garden",

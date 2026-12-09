@@ -6,7 +6,7 @@ export function Carousel({ title, slides }: { title: string; slides: { label: st
   const { copy } = useLanguage()
   const [active, setActive] = useState(0)
   const [displacement, setDisplacement] = useState<number | null>(null)
-  const drag = useRef<{ pointerId: number; x: number } | null>(null)
+  const drag = useRef<{ pointerId: number; x: number; y: number; horizontal: boolean } | null>(null)
   const trackId = useId()
   const count = slides.length
   const middle = Math.floor(count / 2)
@@ -20,10 +20,12 @@ export function Carousel({ title, slides }: { title: string; slides: { label: st
   }
 
   function finish(event: PointerEvent<HTMLUListElement>) {
-    if (drag.current?.pointerId !== event.pointerId) return
-    const distance = event.clientX - drag.current.x
+    const gesture = drag.current
+    if (gesture?.pointerId !== event.pointerId) return
     drag.current = null
+    if (!gesture.horizontal) return
     setDisplacement(null)
+    const distance = event.clientX - gesture.x
     if (event.type === 'pointerup' && Math.abs(distance) >= 42) go(active + (distance < 0 ? 1 : -1))
   }
 
@@ -40,16 +42,27 @@ export function Carousel({ title, slides }: { title: string; slides: { label: st
       style={{ '--drag-x': `${displacement ?? 0}px` } as CSSProperties}
       onPointerDown={(event) => {
         if (!event.isPrimary || event.button !== 0 || drag.current) return
-        drag.current = { pointerId: event.pointerId, x: event.clientX }
-        event.currentTarget.setPointerCapture(event.pointerId)
-        setDisplacement(0)
+        drag.current = { pointerId: event.pointerId, x: event.clientX, y: event.clientY, horizontal: false }
       }}
       onPointerMove={(event) => {
-        if (drag.current?.pointerId !== event.pointerId) return
+        const gesture = drag.current
+        if (gesture?.pointerId !== event.pointerId) return
+        const dx = event.clientX - gesture.x
+        if (!gesture.horizontal) {
+          const dy = Math.abs(event.clientY - gesture.y)
+          if (Math.abs(dx) < 8 || Math.abs(dx) < dy * 1.25) {
+            if (dy >= 8) drag.current = null
+            return
+          }
+          gesture.horizontal = true
+          event.currentTarget.setPointerCapture(event.pointerId)
+        }
         const limit = event.currentTarget.clientWidth * .32
-        setDisplacement(Math.max(-limit, Math.min(limit, event.clientX - drag.current.x)))
+        setDisplacement(Math.max(-limit, Math.min(limit, dx)))
       }}
-      onPointerUp={finish} onPointerCancel={finish} onLostPointerCapture={finish}
+      onPointerUp={finish} onPointerCancel={finish}
+      onLostPointerCapture={(event) => { if (event.target === event.currentTarget) finish(event) }}
+      onPointerLeave={(event) => { if (!drag.current?.horizontal) finish(event) }}
       onKeyDown={(event) => {
         if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
         event.preventDefault()

@@ -87,6 +87,7 @@ a { display: inline-block; margin-top: 1.2rem; color: inherit; }
   transform: translate(-50%, -50%);
 }
 .back, .pocket, .seal { opacity: 0; }
+:root:lang(en) :is(h1, .crest, .answer i, .seal) { font-family: 'Marck Script', cursive; font-style: normal; font-weight: 400; }
 .flap { opacity: 0; transform: rotateX(172deg); }
 .sending .crest { animation: fold-top .64s .14s cubic-bezier(.45,0,.24,1) both; }
 .sending .decision { animation: fold-bottom .64s .52s cubic-bezier(.45,0,.24,1) both; }
