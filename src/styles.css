@@ -891,13 +891,17 @@ body:has(.cover-opening) { background: var(--paper) var(--color-surface); }
 .farewell-mark.mark-profile { --motif: url('./assets/cosmos-profile-head.svg'); }
 .farewell-mark.mark-petals { --motif: url('./assets/cosmos-little-guests-head.svg'); }
 .farewell-mark.mark-heart {
-  background: url('./assets/rsvp-heart.svg') center / contain no-repeat;
-  mask: none;
+  --motif: url('./assets/farewell-heart-outline.svg');
 }
-.farewell-mark.mark-dot { mask: none; border-radius: 50%; opacity: .62; }
-.farewell-mark.mark-twinkle {
+.farewell-mark.mark-dot {
   mask: none;
-  clip-path: polygon(50% 0, 60% 39%, 100% 50%, 61% 58%, 50% 100%, 41% 61%, 0 50%, 40% 42%);
+  background: none;
+  border: 1px solid #813748;
+  border-radius: 50%;
+  opacity: .62;
+}
+.farewell-mark.mark-twinkle {
+  --motif: url('./assets/farewell-star-outline.svg');
 }
 .farewell-composition {
   --portrait-width: clamp(4.2rem, 8.5vw, 7rem);
@@ -946,7 +950,7 @@ body:has(.cover-opening) { background: var(--paper) var(--color-surface); }
   width: 18%;
   right: 4%;
   top: 19%;
-  mask: url('./assets/rsvp-heart.svg') center / contain no-repeat;
+  mask: url('./assets/farewell-heart-outline.svg') center / contain no-repeat;
   transform: rotate(16deg);
 }
 .farewell-groom .farewell-confetti::before { left: auto; right: 0; top: 34%; transform: rotate(23deg); }

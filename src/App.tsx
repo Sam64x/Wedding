@@ -8,6 +8,7 @@ import paper from './assets/paper-texture.svg'
 import heart from './assets/heart.png'
 import farewellBride from './assets/farewell-bride.webp'
 import farewellGroom from './assets/farewell-groom.webp'
+import farewellHeartOutline from './assets/farewell-heart-outline.svg'
 import guestGathering from './assets/timeline/guest-gathering.svg'
 import weddingCeremony from './assets/timeline/wedding-ceremony.svg'
 import banquet from './assets/timeline/banquet.svg'
@@ -580,16 +581,16 @@ export function App() {
         <div className="farewell-composition">
           <div className="farewell-corner farewell-bride">
             <img className="farewell-photo" src={farewellBride} loading="lazy" alt={language === 'ru' ? 'Софа в детстве' : 'Sofa as a child'} />
-            <span className="farewell-confetti" aria-hidden="true">✧</span>
+            <span className="farewell-confetti" aria-hidden="true">&#10023;</span>
           </div>
           <div className="farewell-letter">
             <h2 id="farewell-title">{copy.farewell}</h2>
             <p className="farewell-signature">{copy.withLove} <span>{copy.signature}</span></p>
-            <div className="farewell-flourish" aria-hidden="true"><Heart className="signature-heart" /></div>
+            <div className="farewell-flourish" aria-hidden="true"><img className="signature-heart" src={farewellHeartOutline} alt="" /></div>
           </div>
           <div className="farewell-corner farewell-groom">
             <img className="farewell-photo" src={farewellGroom} loading="lazy" alt={language === 'ru' ? 'Сёма в детстве' : 'Syoma as a child'} />
-            <span className="farewell-confetti" aria-hidden="true">✧</span>
+            <span className="farewell-confetti" aria-hidden="true">&#10023;</span>
           </div>
         </div>
       </section>
