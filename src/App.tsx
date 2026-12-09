@@ -6,6 +6,10 @@ import cosmosOutline from './assets/cosmos-outline.svg?no-inline'
 import cosmos from './assets/cosmos-sprig.svg'
 import paper from './assets/paper-texture.svg'
 import heart from './assets/heart.png'
+import guestGathering from './assets/timeline/guest-gathering.svg'
+import weddingCeremony from './assets/timeline/wedding-ceremony.svg'
+import banquet from './assets/timeline/banquet.svg'
+import lastDance from './assets/timeline/last-dance.svg'
 import { eventDate, photoUrl, rsvpDeadline, rsvpEndpoint, wedding } from './config/wedding'
 import type { Photo } from './config/wedding'
 import { Rsvp } from './Rsvp'
@@ -180,6 +184,13 @@ const albumSparkles = [
   ['star', 70, 91, 16], ['dot', 73, 87, 4], ['dot', 75, 96, 3],
   ['rays', 24, 76, 17], ['dot', 19, 71, 4], ['diamond', 7, 68, 13],
 ] as const
+
+const timelineIcons: Record<string, string> = {
+  'guest-gathering': guestGathering,
+  'wedding-ceremony': weddingCeremony,
+  banquet,
+  'last-dance': lastDance,
+}
 
 const timelineDecorations = [
   [
@@ -474,19 +485,22 @@ export function App() {
         <div className="schedule-sticker">
           <div className="schedule-sheet">
             <h2 id="schedule-title">{copy.scheduleTitle}</h2>
-            <svg className="schedule-underline" viewBox="0 0 240 20" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" aria-hidden="true">
-              <path d="M3 9c16 4 25-2 37-3 15-2 24 6 39 5 15 0 28-8 41-8s26 8 41 8c15 1 24-7 39-5 12 1 21 7 37 3M103 8q17 19 34 0" />
-            </svg>
             <ol className="timeline">
-              {guestProgram.map(({ time, title, description }, index) => <li key={time}>
+              {guestProgram.map(({ time, title, description, icon }, index) => <li key={time}>
+                <svg className="timeline-route" viewBox="0 0 600 200" preserveAspectRatio="none" aria-hidden="true">
+                  <path vectorEffect="non-scaling-stroke" d="M300 0C370 18 510 36 510 100S370 182 300 200" />
+                </svg>
                 <div className="timeline-decoration" aria-hidden="true">
                   {timelineDecorations[index % timelineDecorations.length].map(([shape, x, y, width, angle]) =>
                     <span key={`${x}-${y}`} data-shape={shape} style={{ left: `${x}%`, top: `${y}%`, width, rotate: angle === undefined ? undefined : `${angle}deg` }} />)}
                 </div>
                 <div className="route-stop">
-                  <time dateTime={time}>{time}</time>
-                  <h3>{title[language]}</h3>
-                  <p>{description[language]}</p>
+                  <div className="route-stop-copy">
+                    <time dateTime={time}>{time}</time>
+                    <h3>{title[language]}</h3>
+                    <p>{description[language]}</p>
+                  </div>
+                  <img className="route-stop-icon" src={timelineIcons[icon]} width="1254" height="1254" alt="" decoding="async" />
                 </div>
               </li>)}
             </ol>
