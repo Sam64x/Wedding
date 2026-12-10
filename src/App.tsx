@@ -231,21 +231,32 @@ const timelineDecorations = [
   ],
 ] as const
 
-function ChildhoodAlbum({ onArranged, opening }: { onArranged: () => void; opening: boolean }) {
+function ChildhoodAlbum({ onArranged, opening, envelopeRef }: {
+  onArranged: () => void
+  opening: boolean
+  envelopeRef: React.RefObject<HTMLButtonElement | null>
+}) {
   const cutout = new URLSearchParams(location.search).get('album') !== 'polaroid'
   const { language } = useLanguage()
   const album = useRef<HTMLElement>(null)
   const ru = language === 'ru'
   useLayoutEffect(() => {
-    if (!opening || !album.current) return
+    if (!opening || !album.current || !envelopeRef.current) return
+    const envelope = envelopeRef.current.getBoundingClientRect()
+    const centerX = envelope.left + envelope.width / 2
+    const centerY = envelope.top + envelope.height / 2
     const pieces = Array.from(album.current.querySelectorAll<HTMLElement>('[data-piece]'))
     const animations = pieces.map(piece => {
       const rect = piece.getBoundingClientRect()
-      const x = window.innerWidth / 2 - rect.left - rect.width / 2
-      const y = window.innerHeight / 2 - rect.top - rect.height / 2
+      const x = centerX - rect.left - rect.width / 2
+      const y = centerY - rect.top - rect.height / 2
       const decoration = Boolean(piece.closest('.album-decor'))
       const bend = (Math.random() < .5 ? -1 : 1) * (.22 + Math.random() * .55)
       const angle = (Math.random() - .5) * (decoration ? 180 : 32)
+      const radians = Math.abs(angle) * Math.PI / 180
+      const rotatedWidth = rect.width * Math.cos(radians) + rect.height * Math.sin(radians)
+      const rotatedHeight = rect.height * Math.cos(radians) + rect.width * Math.sin(radians)
+      const initialScale = decoration ? .45 : Math.min(.65, .72 * envelope.width / rotatedWidth, .72 * envelope.height / rotatedHeight)
       const start = .26 + Math.random() * .18
       const travel = .31 + Math.random() * .24
       const flight = Array.from({ length: 19 }, (_, step) => {
@@ -254,15 +265,16 @@ function ChildhoodAlbum({ onArranged, opening }: { onArranged: () => void; openi
         const arc = 4 * t * (1 - t) * bend
         const dx = x * (1 - t) - y * arc
         const dy = y * (1 - t) + x * arc
+        const scale = initialScale + (1 - initialScale) * t
         return { offset: start + travel * time,
-          transform: `translate(${dx}px, ${dy}px) rotate(${angle * (1 - t)}deg) scale(${1 - (decoration ? .55 : .07) * (1 - t)})` }
+          transform: `translate(${dx}px, ${dy}px) rotate(${angle * (1 - t)}deg) scale(${scale})` }
       })
       return piece.animate([{ ...flight[0], offset: 0 }, ...flight, { offset: 1, transform: 'none' }],
         { duration: 5400, fill: 'both' })
     })
     animations[0].onfinish = onArranged
     return () => animations.forEach(animation => animation.cancel())
-  }, [opening, onArranged])
+  }, [opening, onArranged, envelopeRef])
   return <section ref={album} className="childhood" id="childhood" aria-labelledby="childhood-title" tabIndex={-1}>
     <svg className="album-svg-definitions" width="0" height="0" aria-hidden="true">
       <defs><filter id="album-ornament-ink">
@@ -469,7 +481,7 @@ export function App() {
     {phase !== 'closed' && <div className={opened ? undefined : 'invitation-entering'} inert={!opened}>
     <Navigation />
     <main>
-      <ChildhoodAlbum opening={!opened} onArranged={finishOpening} />
+      <ChildhoodAlbum opening={!opened} onArranged={finishOpening} envelopeRef={envelopeRef} />
       <section className="invitation section" id="invitation" aria-labelledby="invitation-title" tabIndex={-1}>
         <div className="invitation-copy">
           <span className="stitched-corners" aria-hidden="true"><span /><span /><span /><span /></span>
