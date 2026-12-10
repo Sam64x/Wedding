@@ -236,7 +236,6 @@ function ChildhoodAlbum({ onArranged, opening, envelopeRef }: {
   opening: boolean
   envelopeRef: React.RefObject<HTMLButtonElement | null>
 }) {
-  const cutout = new URLSearchParams(location.search).get('album') !== 'polaroid'
   const { language } = useLanguage()
   const album = useRef<HTMLElement>(null)
   const ru = language === 'ru'
@@ -283,20 +282,11 @@ function ChildhoodAlbum({ onArranged, opening, envelopeRef }: {
       </filter></defs>
     </svg>
     <div className="album-layout">
-      <div className={cutout ? 'album-cutout' : 'album-photos'}>
-        {cutout ? <div className="album-cutout-pair" data-piece>
+      <div className="album-cutout">
+        <div className="album-cutout-pair" data-piece>
           <img className="cutout-groom" src={photoUrl('cutout-groom.webp')} width={713} height={1169} alt={ru ? 'Сёма в детстве' : 'Syoma as a child'} />
           <img className="cutout-bride" src={photoUrl('cutout-bride.webp')} width={930} height={940} alt={ru ? 'Софа в детстве' : 'Sofa as a child'} />
-        </div> : [
-          { file: 'childhood-groom.webp', label: ru ? 'Жених' : 'Groom', alt: ru ? 'Сёма в детстве в парке' : 'Syoma as a child in the park' },
-          { file: 'childhood-bride.webp', label: ru ? 'Невеста' : 'Bride', alt: ru ? 'Софа в детстве в красно-золотом платье' : 'Sofa as a child in a red and gold dress' },
-        ].map(({ file, label, alt }) =>
-          <div className="album-photo" data-piece key={file}>
-            <figure>
-              <img src={photoUrl(file)} alt={alt} width={768} height={768} />
-              <figcaption>{label}</figcaption>
-            </figure>
-          </div>)}
+        </div>
         <div className="album-announcement"><strong>{ru ? 'Мы женимся!' : 'We’re getting married!'}</strong></div>
       </div>
       <div className="album-decor" aria-hidden="true">
@@ -500,10 +490,8 @@ export function App() {
           </div>
           <div className="venue-info">
             <h3>{wedding.venue.name}</h3>
-            <p className="venue-address">{language === 'ru' ? wedding.venue.address : copy.venueAddress}</p>
-            <p>{language === 'ru' ? wedding.venue.description : copy.venueDescription}</p>
-            {wedding.venue.arrivalInstructions && <p>{wedding.venue.arrivalInstructions}</p>}
-            {wedding.venue.parkingInstructions && <p>{wedding.venue.parkingInstructions}</p>}
+            <p className="venue-address">{copy.venueAddress}</p>
+            <p>{copy.venueDescription}</p>
             <a className="button button-outline" href={wedding.venue.mapUrl} rel="noreferrer" target="_blank">{copy.openMap}</a>
           </div>
           <VenueGallery />
@@ -578,8 +566,6 @@ export function App() {
           </article>
 
         </div>
-        {wedding.wishes && <p>{wedding.wishes}</p>}
-        {wedding.contacts.length > 0 && <address>{wedding.contacts.map((contact) => <a key={`${contact.label}-${contact.href}`} href={contact.href}>{contact.label} · {contact.value}</a>)}</address>}
       </section>
       {eventDate && <Countdown date={eventDate} />}
       <section className="farewell section" id="farewell" aria-labelledby="farewell-title" tabIndex={-1}>

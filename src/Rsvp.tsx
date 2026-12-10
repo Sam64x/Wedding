@@ -45,11 +45,6 @@ export function Rsvp() {
     }
   }, [])
 
-  const enabled = Boolean(rsvpEndpoint && rsvpDeadline && !closed)
-  let note = ''
-  if (closed) note = copy.rsvpClosed
-  else if (!rsvpEndpoint || !rsvpDeadline) note = copy.rsvpUnavailable
-
   return (
     <section className="rsvp section" id="rsvp" aria-labelledby="rsvp-title" tabIndex={-1}>
       <div className="rsvp-inner">
@@ -61,15 +56,15 @@ export function Rsvp() {
           <h2 id="rsvp-title">{copy.rsvpTitle}</h2>
           <p>{copy.rsvpSubtitle}</p>
         </header>
-        {enabled || import.meta.env.DEV
-          ? <RsvpForm enabled={enabled} note={note} />
-          : <p className="rsvp-message">{note}</p>}
+        {rsvpEndpoint && rsvpDeadline && !closed
+          ? <RsvpForm endpoint={rsvpEndpoint} deadline={rsvpDeadline} />
+          : <p className="rsvp-message">{closed ? copy.rsvpClosed : copy.rsvpUnavailable}</p>}
       </div>
     </section>
   )
 }
 
-function RsvpForm({ enabled, note }: { enabled: boolean; note: string }) {
+function RsvpForm({ endpoint, deadline }: { endpoint: string; deadline: Date }) {
   const { language, copy } = useLanguage()
   const [status, setStatus] = useState<Status | ''>('')
   const [respondent, setRespondent] = useState('')
@@ -109,7 +104,7 @@ function RsvpForm({ enabled, note }: { enabled: boolean; note: string }) {
     const activeCompanions = showCompanions ? companions.slice(0, count) : []
     const problems = nameProblems(respondent, activeCompanions)
     const firstError = problems.findIndex(Boolean)
-    if (!enabled || !rsvpDeadline || Date.now() > rsvpDeadline.getTime() || !requestId.current) {
+    if (Date.now() > deadline.getTime() || !requestId.current) {
       event.preventDefault()
       setSubmitError(true)
     } else if (firstError >= 0) {
@@ -136,12 +131,11 @@ function RsvpForm({ enabled, note }: { enabled: boolean; note: string }) {
   }
 
   return (
-    <form className="rsvp-form" action={enabled ? rsvpEndpoint ?? undefined : undefined}
+    <form className="rsvp-form" action={endpoint}
       method="post" encType="application/x-www-form-urlencoded" onChange={resetRequestId} onSubmit={submit}>
       {language === 'en' && <input type="hidden" name="lang" value="en" />}
       {invite && <input type="hidden" name="invite" value={invite} />}
       <input type="hidden" name="party" value={count ? 'with' : 'solo'} />
-      {note && <p className="form-notice">{note}</p>}
       <input type="hidden" name="requestId" ref={requestId} />
       <div className="field">
         <label htmlFor="respondent">{copy.fullName}</label>
@@ -221,7 +215,7 @@ function RsvpForm({ enabled, note }: { enabled: boolean; note: string }) {
         <small id="comment-limit">{comment.length} / {commentLimit}</small>
       </div>
       {submitError && <p className="form-notice" role="alert">{copy.rsvpSubmitClosed}</p>}
-      <button type="submit" className="button button-primary" disabled={!enabled}>
+      <button type="submit" className="button button-primary">
         <svg aria-hidden="true" width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.6}>
           <rect x="3" y="5" width="18" height="14" rx="2" />
           <path d="m4 7 8 6 8-6" />

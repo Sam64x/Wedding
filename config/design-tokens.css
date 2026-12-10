@@ -2,7 +2,6 @@
   --color-burgundy: #3B0C14;
   --color-forest: #636B32;
   --color-wine: #8E2A36;
-  --color-rose: #ECBEB1;
   --color-beige: #EFE3C8;
   --color-ivory: #F6E4B4;
   --color-surface: #FBF4E3;
@@ -13,6 +12,4 @@
   --font-body: "Manrope", Arial, sans-serif;
   --page-max-width: 1100px;
   --reading-width: 620px;
-  --section-spacing: clamp(72px, 12vw, 144px);
-  --motion-duration: 700ms;
 }
