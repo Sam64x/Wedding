@@ -174,7 +174,7 @@ export const translations = {
     weddingWeek: "Wedding week.",
     greetingFirst: "Dear family",
     greetingSecond: "and friends!",
-    inviteBody: "A very special day is ahead of us, and we’d love to celebrate our wedding with you",
+    inviteBody: "Together with our parents, we are happy to share that a very special day is ahead of us, and we’d love to celebrate our wedding with you",
     inviteDateSuffix: " on",
     withLove: "With love,",
     carousel: "carousel",
